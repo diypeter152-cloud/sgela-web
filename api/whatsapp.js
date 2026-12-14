@@ -14,6 +14,7 @@ import fs from "fs";
 import path from "path";
 import { kvConfigured, kvGet, kvSet, kvIncr } from "./_kv.js";
 import { getUser, bumpCount, FREE_QUESTIONS, setReferredBy, REF_GOAL } from "./_wauser.js";
+import { askSkolo as askModel } from "./_ai.js";
 
 const SYSTEM_PROMPT = fs.readFileSync(
   path.join(process.cwd(), "api", "system_prompt.txt"),
@@ -23,8 +24,9 @@ const VERIFY_TOKEN = process.env.WHATSAPP_VERIFY_TOKEN || "";
 const WA_TOKEN = process.env.WHATSAPP_TOKEN || "";
 const WA_PHONE_ID = process.env.WHATSAPP_PHONE_ID || "";
 
-// Raise the serverless timeout so a photo (vision) call has room to finish.
-export const maxDuration = 30;
+// Raise the serverless timeout so a photo (vision) call and a few
+// calculator rounds have room to finish.
+export const maxDuration = 60;
 
 export default async function handler(req, res) {
   // 1. Webhook verification (Meta calls once on connect)
@@ -170,18 +172,15 @@ async function handleMessage(req) {
   }
 }
 
-// ---- OpenAI (vision-capable) ----
+// ---- OpenAI (vision-capable) — see _ai.js for the accuracy fixes ----
 async function askSkolo(messages) {
   try {
-    const resp = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
-      body: JSON.stringify({ model: "gpt-4o-mini", messages, max_tokens: 800 }),
-    });
-    const data = await resp.json();
-    if (data.error) { console.error("OpenAI error:", data.error); return "Eish, I hit a snag there. Try again in a sec 🙏"; }
-    return (data.choices?.[0]?.message?.content || "…").trim();
-  } catch (e) { console.error("askSkolo", e); return "Something went wrong on my side. Try again 🙏"; }
+    const r = await askModel(messages);
+    if (r.truncated) {
+      return r.text + "\n\n(I ran out of space there. Reply *continue* and I'll finish the working.)";
+    }
+    return r.text;
+  } catch (e) { console.error("askSkolo", e); return "Eish, I hit a snag there. Try again in a sec 🙏"; }
 }
 
 // ---- download a WhatsApp image and return base64 ----
@@ -199,12 +198,30 @@ async function fetchWhatsAppImage(mediaId) {
 }
 
 // ---- send a WhatsApp text message ----
+// WhatsApp rejects texts over 4096 characters, and longer worked answers
+// (max_tokens 1200) can pass that, so split on paragraph breaks.
+export function splitForWhatsApp(text, limit = 3900) {
+  const parts = [];
+  let rest = String(text || "");
+  while (rest.length > limit) {
+    let cut = rest.lastIndexOf("\n\n", limit);
+    if (cut < limit * 0.5) cut = rest.lastIndexOf("\n", limit);
+    if (cut < limit * 0.5) cut = limit;
+    parts.push(rest.slice(0, cut).trim());
+    rest = rest.slice(cut).trim();
+  }
+  if (rest) parts.push(rest);
+  return parts;
+}
+
 async function sendWhatsApp(to, text) {
-  try {
-    await fetch(`https://graph.facebook.com/v21.0/${WA_PHONE_ID}/messages`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${WA_TOKEN}` },
-      body: JSON.stringify({ messaging_product: "whatsapp", to, type: "text", text: { body: text } }),
-    });
-  } catch (e) { console.error("sendWhatsApp", e); }
+  for (const body of splitForWhatsApp(text)) {
+    try {
+      await fetch(`https://graph.facebook.com/v21.0/${WA_PHONE_ID}/messages`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${WA_TOKEN}` },
+        body: JSON.stringify({ messaging_product: "whatsapp", to, type: "text", text: { body } }),
+      });
+    } catch (e) { console.error("sendWhatsApp", e); }
+  }
 }

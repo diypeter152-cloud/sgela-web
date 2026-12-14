@@ -1,0 +1,409 @@
+[
+ {
+  "id": 1,
+  "subj": "Maths P1",
+  "q": "For which value(s) of k will the equation x^2 + kx + 9 = 0 have two equal real roots?",
+  "memo": "Discriminant k^2-36=0 → k=6 or k=-6.",
+  "expect": [
+   6
+  ]
+ },
+ {
+  "id": 2,
+  "subj": "Maths P1",
+  "q": "The sum to infinity of a geometric series is 25 and the first term is 15. Find the common ratio r, and then the sum of the first 3 terms.",
+  "memo": "r=0.4; S3=15(1-0.4^3)/0.6=23.4.",
+  "expect": [
+   0.4,
+   23.4
+  ]
+ },
+ {
+  "id": 3,
+  "subj": "Maths P1",
+  "q": "A loan of R500 000 is taken at 12% per annum compounded monthly, repaid in equal monthly instalments over 20 years, the first payment one month after the loan. Calculate the monthly instalment.",
+  "memo": "i=0.01, n=240; x=500000*0.01/(1-1.01^-240)=R5505.45 (accept R5505-5506).",
+  "expect": [
+   5505.45
+  ],
+  "tol": 1.0
+ },
+ {
+  "id": 4,
+  "subj": "Maths P1",
+  "q": "An open-top box has a square base and must hold 32 000 cm^3. Find the dimensions that use the least material (minimum surface area).",
+  "memo": "Base 40x40 cm, height 20 cm (S=x^2+128000/x, S'=0 → x^3=64000 → x=40).",
+  "expect": [
+   40,
+   20
+  ]
+ },
+ {
+  "id": 5,
+  "subj": "Maths P1",
+  "q": "Determine f'(x) from FIRST PRINCIPLES if f(x) = 2x^2 - x.",
+  "memo": "f'(x)=lim h->0 [4xh+2h^2-h]/h = 4x-1. Must show the limit definition.",
+  "pattern": "4\\s*x\\s*-\\s*1"
+ },
+ {
+  "id": 6,
+  "subj": "Maths P1",
+  "q": "Solve for x: 3^(2x) - 10(3^x) + 9 = 0",
+  "memo": "Let y=3^x: y^2-10y+9=0 → y=1 or 9 → x=0 or x=2."
+ },
+ {
+  "id": 7,
+  "subj": "Maths P1",
+  "q": "The first differences of a quadratic sequence are 6, 10, 14, ... and the first term of the quadratic sequence is 3. Determine the nth term Tn.",
+  "memo": "2nd diff=4→a=2; b=0; c=1 → Tn=2n^2+1.",
+  "pattern": "2\\s*n\\s*(\\^\\s*2|²)\\s*\\+\\s*1"
+ },
+ {
+  "id": 8,
+  "subj": "Maths P1",
+  "q": "P(A)=0.4, P(B)=0.3 and P(A or B)=0.58. Calculate P(A and B) and state, with a reason, whether A and B are independent.",
+  "memo": "P(A∩B)=0.4+0.3-0.58=0.12; P(A)*P(B)=0.12 = P(A∩B) → independent.",
+  "expect": [
+   0.12
+  ]
+ },
+ {
+  "id": 9,
+  "subj": "Maths P1",
+  "q": "Given f(x)=2^x and g(x)=2^(x-3)+1. Describe the transformation from f to g, and give the equation of the asymptote of g and the y-intercept of g.",
+  "memo": "Shift 3 right, 1 up; asymptote y=1; y-intercept g(0)=2^-3+1=9/8=1.125.",
+  "expect": [
+   1.125
+  ]
+ },
+ {
+  "id": 10,
+  "subj": "Maths P1",
+  "q": "f(x)=x^3-3x^2-9x+5. Determine the coordinates of the local maximum and local minimum.",
+  "memo": "f'=3(x-3)(x+1)=0 → local max (-1,10), local min (3,-22).",
+  "expect": [
+   10,
+   -22
+  ]
+ },
+ {
+  "id": 11,
+  "subj": "Maths P2",
+  "q": "A(1,2) and B(5,10). Determine the equation of the perpendicular bisector of AB.",
+  "memo": "Midpoint (3,6); slope AB=2 → perp slope -1/2 → y=-1/2 x + 15/2 (i.e. x+2y=15).",
+  "expect": [
+   15
+  ]
+ },
+ {
+  "id": 12,
+  "subj": "Maths P2",
+  "q": "Solve for θ in [0°,360°]: 2sin^2θ - sinθ - 1 = 0",
+  "memo": "sinθ=1 or -1/2 → θ=90°, 210°, 330°.",
+  "expect": [
+   90,
+   210,
+   330
+  ]
+ },
+ {
+  "id": 13,
+  "subj": "Maths P2",
+  "q": "Prove the identity: (1 - cos2x)/sin2x = tanx",
+  "memo": "1-cos2x=2sin^2x; sin2x=2sinxcosx; ratio=sinx/cosx=tanx.",
+  "pattern": "tan"
+ },
+ {
+  "id": 14,
+  "subj": "Maths P2",
+  "q": "The arc AB subtends an angle of 110° at the centre O of a circle. Determine the angle it subtends at a point C on the major arc, and give the reason.",
+  "memo": "55°; reason: angle at centre = 2 x angle at circumference (on same arc).",
+  "expect": [
+   55
+  ]
+ },
+ {
+  "id": 15,
+  "subj": "Maths P2",
+  "q": "In triangle ABC, a=8, b=10 and angle C=40°. Calculate the length of side c.",
+  "memo": "Cosine rule: c^2=64+100-2(80)cos40°=41.43 → c≈6.44.",
+  "expect": [
+   6.44
+  ]
+ },
+ {
+  "id": 16,
+  "subj": "Maths P2",
+  "q": "For the data set 2, 4, 4, 6, 9: calculate the mean, the population variance and the population standard deviation.",
+  "memo": "mean=5; variance=28/5=5.6; sd=√5.6≈2.37.",
+  "expect": [
+   5.6,
+   2.37
+  ]
+ },
+ {
+  "id": 17,
+  "subj": "Maths P2",
+  "q": "Determine the equation of the circle with centre (-2,3) that passes through the point (1,7).",
+  "memo": "r^2=(1+2)^2+(7-3)^2=25 → (x+2)^2+(y-3)^2=25.",
+  "expect": [
+   25
+  ]
+ },
+ {
+  "id": 18,
+  "subj": "Maths P2",
+  "q": "Simplify fully: [sin(180°+x)·cos(360°-x)] / [tan(-x)·cos(90°-x)]",
+  "memo": "= (-sinx·cosx)/(-(sin^2x/cosx)) = cos^2x/sinx."
+ },
+ {
+  "id": 19,
+  "subj": "Physics P1",
+  "q": "A ball is thrown vertically upward at 20 m/s from the ground. Using g=9.8 m/s^2, calculate the maximum height reached and the total time of flight. Ignore air resistance.",
+  "memo": "Max height=20^2/(2*9.8)=20.41 m; time of flight=2*(20/9.8)=4.08 s.",
+  "expect": [
+   20.41,
+   4.08
+  ]
+ },
+ {
+  "id": 20,
+  "subj": "Physics P1",
+  "q": "A 0.15 kg ball hits a wall horizontally at 12 m/s and rebounds at 8 m/s in the opposite direction. The contact time is 0.02 s. Calculate the magnitude of the average force exerted by the wall on the ball.",
+  "memo": "Δp=0.15(-8-12)=-3 kg·m/s; F=3/0.02=150 N.",
+  "expect": [
+   150
+  ]
+ },
+ {
+  "id": 21,
+  "subj": "Physics P1",
+  "q": "A 2 kg block starts from rest and slides down a frictionless incline, dropping a vertical height of 5 m. Use the work-energy theorem to find its speed at the bottom.",
+  "memo": "mgh=1⁄2mv^2 → v=√(2*9.8*5)=√98≈9.9 m/s.",
+  "expect": [
+   9.9
+  ]
+ },
+ {
+  "id": 22,
+  "subj": "Physics P1",
+  "q": "Two point charges, +3 μC and -5 μC, are 0.2 m apart in a vacuum. Calculate the magnitude of the electrostatic force between them. (k=9x10^9)",
+  "memo": "F=9e9*(3e-6*5e-6)/0.2^2=3.375 N (attractive).",
+  "expect": [
+   3.375
+  ],
+  "tol": 0.01
+ },
+ {
+  "id": 23,
+  "subj": "Physics P1",
+  "q": "A battery with emf 12 V and internal resistance 0.5 Ω is connected to a 4 Ω and a 2 Ω resistor in PARALLEL. Calculate the current delivered by the battery.",
+  "memo": "Rp=1.333Ω; total=1.833Ω; I=12/1.833≈6.55 A.",
+  "expect": [
+   6.55
+  ]
+ },
+ {
+  "id": 24,
+  "subj": "Physics P1",
+  "q": "A car hooter emits a sound of 400 Hz and moves towards a stationary listener at 30 m/s. The speed of sound is 340 m/s. Calculate the frequency heard by the listener.",
+  "memo": "f_L=400*340/(340-30)=438.7 Hz.",
+  "expect": [
+   438.7
+  ],
+  "tol": 0.3
+ },
+ {
+  "id": 25,
+  "subj": "Physics P1",
+  "q": "Light of frequency 8x10^14 Hz strikes a metal with work function 3.0x10^-19 J. Calculate the maximum kinetic energy of the ejected photoelectrons. (h=6.63x10^-34)",
+  "memo": "E=hf=5.304e-19 J; Ek=E-W0=2.30x10^-19 J.",
+  "expect": [
+   2.3
+  ],
+  "tol": 0.02
+ },
+ {
+  "id": 26,
+  "subj": "Physics P1",
+  "q": "Two blocks of 3 kg and 2 kg are connected by a light inextensible string over a frictionless pulley (Atwood machine). Calculate the acceleration of the system. Use g=9.8.",
+  "memo": "a=(3-2)*9.8/(3+2)=1.96 m/s^2.",
+  "expect": [
+   1.96
+  ]
+ },
+ {
+  "id": 27,
+  "subj": "Chemistry P2",
+  "q": "Give the IUPAC name of the compound: CH3-CH(CH3)-CH2-CH2-OH",
+  "memo": "3-methylbutan-1-ol.",
+  "pattern": "3-methylbutan-1-ol"
+ },
+ {
+  "id": 28,
+  "subj": "Chemistry P2",
+  "q": "For N2(g)+3H2(g)⇌2NH3(g), a 2 dm^3 container at equilibrium holds 0.4 mol N2, 0.6 mol H2 and 0.8 mol NH3. Calculate Kc.",
+  "memo": "[N2]=0.2,[H2]=0.3,[NH3]=0.4; Kc=0.4^2/(0.2*0.3^3)=29.6.",
+  "expect": [
+   29.6
+  ]
+ },
+ {
+  "id": 29,
+  "subj": "Chemistry P2",
+  "q": "Calculate the pH of a 0.05 mol/dm^3 solution of hydrochloric acid (HCl).",
+  "memo": "pH=-log(0.05)=1.30.",
+  "expect": [
+   1.3
+  ]
+ },
+ {
+  "id": 30,
+  "subj": "Chemistry P2",
+  "q": "Calculate the mass of carbon dioxide produced when 10 g of calcium carbonate (CaCO3) decomposes completely. CaCO3 → CaO + CO2.",
+  "memo": "n(CaCO3)=10/100=0.1 mol → 0.1 mol CO2 ×44=4.4 g.",
+  "expect": [
+   4.4
+  ]
+ },
+ {
+  "id": 31,
+  "subj": "Chemistry P2",
+  "q": "Given E°(Cu2+/Cu)=+0.34 V and E°(Zn2+/Zn)=-0.76 V. Calculate the emf of the standard zinc-copper galvanic cell.",
+  "memo": "emf=E(cathode)-E(anode)=0.34-(-0.76)=1.10 V.",
+  "expect": [
+   1.1
+  ]
+ },
+ {
+  "id": 32,
+  "subj": "Chemistry P2",
+  "q": "Using collision theory, explain why an increase in temperature increases the rate of a chemical reaction.",
+  "memo": "Higher T → particles move faster → more frequent collisions AND more particles have kinetic energy ≥ activation energy → more effective collisions per second → rate increases. (both points needed)"
+ },
+ {
+  "id": 33,
+  "subj": "Life Sciences",
+  "q": "In a dihybrid cross AaBb x AaBb (independent assortment), state the expected phenotypic ratio and the fraction of offspring that are aabb.",
+  "memo": "9:3:3:1; aabb=1/16.",
+  "pattern": "9\\s*:\\s*3\\s*:\\s*3\\s*:\\s*1"
+ },
+ {
+  "id": 34,
+  "subj": "Life Sciences",
+  "q": "State TWO processes that occur DURING meiosis that increase genetic variation, and say at which stage each occurs.",
+  "memo": "Crossing over (prophase I); random/independent assortment of homologous chromosomes (metaphase I)."
+ },
+ {
+  "id": 35,
+  "subj": "Life Sciences",
+  "q": "A DNA template strand reads 3'-TAC-GGA-ATT-5'. Write the mRNA sequence transcribed from it (5' to 3').",
+  "memo": "5'-AUG-CCU-UAA-3' (note UAA is a stop codon).",
+  "pattern": "AUG.?CCU.?UAA"
+ },
+ {
+  "id": 36,
+  "subj": "Life Sciences",
+  "q": "Distinguish between homologous and analogous structures, and state which type of evolution each provides evidence for.",
+  "memo": "Homologous: same basic structure/origin, different function → divergent evolution (common ancestor). Analogous: different origin, similar function → convergent evolution."
+ },
+ {
+  "id": 37,
+  "subj": "Life Sciences",
+  "q": "Arrange the components of a reflex arc in the correct sequence from stimulus to response.",
+  "memo": "Receptor → sensory (afferent) neuron → interneuron (spinal cord) → motor (efferent) neuron → effector."
+ },
+ {
+  "id": 38,
+  "subj": "Life Sciences",
+  "q": "Explain how negative feedback controls blood glucose levels after a person eats a high-carbohydrate meal.",
+  "memo": "Blood glucose rises → pancreas (beta cells) secretes insulin → liver/muscle cells take up glucose and store as glycogen → blood glucose falls to normal → insulin secretion decreases (response reverses the change)."
+ },
+ {
+  "id": 39,
+  "subj": "Maths Lit",
+  "q": "R8 000 is invested at 9% per annum SIMPLE interest for 4 years. Calculate the total amount at the end.",
+  "memo": "A=8000(1+0.09*4)=8000*1.36=R10 880.",
+  "expect": [
+   10880
+  ]
+ },
+ {
+  "id": 40,
+  "subj": "Maths Lit",
+  "q": "A cylindrical water tank has radius 1.5 m and height 4 m. Calculate its volume in litres. Use π=3.14. (1 m^3 = 1000 litres)",
+  "memo": "V=3.14*1.5^2*4=28.26 m^3 = 28 260 litres.",
+  "expect": [
+   28260
+  ]
+ },
+ {
+  "id": 41,
+  "subj": "Maths Lit",
+  "q": "An imported item costs $50. The exchange rate is R18.50 to $1. VAT of 15% is then added. Calculate the final price in rand including VAT.",
+  "memo": "50*18.5=925; 925*1.15=R1 063.75.",
+  "expect": [
+   1063.75
+  ]
+ },
+ {
+  "id": 42,
+  "subj": "Geography",
+  "q": "On a 1:50 000 topographic map, point A (1 500 m) and point B (1 300 m) are 4 cm apart. Calculate the average gradient between them.",
+  "memo": "VI=200 m; HE=4cm*500m=2000 m; gradient=200/2000=1:10.",
+  "pattern": "1\\s*:\\s*10\\b"
+ },
+ {
+  "id": 43,
+  "subj": "Geography",
+  "q": "Two points are 6 cm apart on a 1:50 000 topographic map. Calculate the actual ground distance in kilometres.",
+  "memo": "6*50000=300000 cm=3000 m=3 km.",
+  "expect": [
+   3
+  ]
+ },
+ {
+  "id": 44,
+  "subj": "Geography",
+  "q": "Name the front in a mid-latitude cyclone where cold air undercuts and lifts warm air, and describe TWO weather conditions experienced as this front passes.",
+  "memo": "Cold front; e.g. cumulonimbus clouds + heavy showers/thunderstorms, sharp temperature drop, wind shift (to SW/S in SA), rising pressure behind."
+ },
+ {
+  "id": 45,
+  "subj": "English HL",
+  "q": "A comprehension question worth (2) asks: 'Why does the writer use a rhetorical question in paragraph 3?' According to DBE marking, what must a full-mark answer contain?",
+  "memo": "Must identify the EFFECT/purpose (engages reader / emphasises / provokes thought) AND substantiate it from the text/context. A bare effect with no substantiation earns only 1."
+ },
+ {
+  "id": 46,
+  "subj": "English HL",
+  "q": "Identify the figure of speech in the sentence 'The city never sleeps' and explain how it works.",
+  "memo": "Personification — a non-human thing (the city) is given a human attribute (sleeping); effect: emphasises its constant, unceasing activity."
+ },
+ {
+  "id": 47,
+  "subj": "English HL",
+  "q": "In a 7-point, 90-word English Home Language summary, a learner copies 6 of the points word-for-word from the text. What happens to the language mark, according to the DBE marking guideline?",
+  "memo": "6-7 verbatim quotations = 0 language marks (points must be in own words). (4-5 quotes=1, 2-3=2.)"
+ },
+ {
+  "id": 48,
+  "subj": "Afrikaans FAL",
+  "q": "Skryf die volgende sin in die VERLEDE TYD: 'Die kind speel buite.'",
+  "memo": "Die kind het buite gespeel.",
+  "pattern": "het buite gespeel|het .*gespeel"
+ },
+ {
+  "id": 49,
+  "subj": "Afrikaans FAL",
+  "q": "Wat beteken die Afrikaanse idioom 'om die aap uit die mou te laat'?",
+  "memo": "Om 'n geheim te verklap / per ongeluk die waarheid te laat uitkom."
+ },
+ {
+  "id": 50,
+  "subj": "Afrikaans FAL",
+  "q": "Verander na die INDIREKTE REDE: Hy sê: \"Ek is moeg.\"",
+  "memo": "Hy sê (dat) hy moeg is.",
+  "pattern": "moeg is"
+ }
+]

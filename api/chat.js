@@ -1,12 +1,15 @@
 // ============================================================
 //  SGELA AI — backend (Vercel serverless, streaming)
-//  Streams the answer back token-by-token like ChatGPT/Claude.
+//  Sends the answer back as plain text (one piece, see below).
 //  Your OpenAI key never leaves the server.
 // ============================================================
 
 import fs from "fs";
 import path from "path";
 import { verifyCode } from "./_auth.js";
+import { askSkolo } from "./_ai.js";
+
+export const maxDuration = 60;
 
 const SYSTEM_PROMPT = fs.readFileSync(
   path.join(process.cwd(), "api", "system_prompt.txt"),
@@ -34,60 +37,32 @@ export default async function handler(req, res) {
     if (!Array.isArray(messages)) {
       return res.status(400).json({ error: "messages must be an array" });
     }
-    const recent = messages.slice(-10);
+    // Only plain user/assistant text from the browser; never let the
+    // client send system or tool messages into the model.
+    const recent = messages
+      .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
+      .slice(-10);
 
-    const upstream = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
-      },
-      body: JSON.stringify({
-        model: "gpt-4o-mini",
-        stream: true,
-        messages: [{ role: "system", content: SYSTEM_PROMPT }, ...recent],
-        max_tokens: 800,
-      }),
-    });
-
-    if (!upstream.ok || !upstream.body) {
-      const errText = await upstream.text().catch(() => "");
-      console.error("OpenAI error:", errText);
+    // Same brain and accuracy fixes as WhatsApp (calculator tool, stronger
+    // model for calculations, low temperature). The calculator needs the
+    // full answer before sending, so the reply arrives in one piece; the
+    // app's stream reader handles that unchanged.
+    let result;
+    try {
+      result = await askSkolo([{ role: "system", content: SYSTEM_PROMPT }, ...recent]);
+    } catch (e) {
+      console.error("OpenAI error:", e);
       res.setHeader("Content-Type", "text/plain; charset=utf-8");
       return res
         .status(502)
         .end("Eish, I hit a snag thinking that through. Try again in a sec 🙏");
     }
 
-    // Stream plain text chunks to the browser as they arrive
     res.setHeader("Content-Type", "text/plain; charset=utf-8");
     res.setHeader("Cache-Control", "no-cache");
-
-    const reader = upstream.body.getReader();
-    const decoder = new TextDecoder();
-    let buffer = "";
-
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true });
-
-      // OpenAI sends Server-Sent-Events lines: "data: {json}\n\n"
-      const lines = buffer.split("\n");
-      buffer = lines.pop() || "";
-      for (const line of lines) {
-        const t = line.trim();
-        if (!t.startsWith("data:")) continue;
-        const payload = t.slice(5).trim();
-        if (payload === "[DONE]") continue;
-        try {
-          const json = JSON.parse(payload);
-          const token = json.choices?.[0]?.delta?.content;
-          if (token) res.write(token);
-        } catch {
-          /* ignore keep-alive / partial lines */
-        }
-      }
+    res.write(result.text);
+    if (result.truncated) {
+      res.write("\n\n(I ran out of space there. Say **continue** and I'll finish the working.)");
     }
     res.end();
   } catch (err) {
