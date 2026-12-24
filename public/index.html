@@ -5,202 +5,174 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Skolo AI · Sharp minds, better marks</title>
 <meta name="description" content="Skolo is an AI tutor in WhatsApp for South African Grade 10–12 learners. Send a question or a photo and get a step-by-step answer in seconds. R50/month.">
-
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
-<style>
-body{margin:0}
-a{color:inherit;text-decoration:none}
-.btn{transition:transform .2s ease,box-shadow .2s ease}
-.btn:hover{transform:translateY(-3px) rotate(-1deg)}
-@keyframes rise{from{opacity:0;transform:translateY(56px) rotate(1.2deg)}to{opacity:1;transform:none}}
-@supports (animation-timeline: view()){.reveal{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 60%}}
-@media (max-width:720px){.navlinks{display:none}}
-</style>
-
+<meta name="theme-color" content="#0E3B2E">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Caveat:wght@600;700&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="/site.css">
+<script src="/site.js" defer></script>
+<script>
+// PayFast sends web app payments back to the homepage. Pass them on to the app, which unlocks the account.
+if (/[?&](claim|cancelled)=/.test(location.search)) location.replace('/app.html' + location.search);
+</script>
 </head>
-<body>
-
-<div style="position: relative; overflow: hidden; background: #FBF6EC; color: #1E1736; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; min-height: 3500px">
-
-  <div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(circle, rgba(30,23,54,0.20) 1.5px, transparent 1.9px); background-size: 26px 26px; background-position: 0px var(--dotY)"></div>
-  <div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(circle, #FF7A3D 2.2px, transparent 2.6px); background-size: 26px 26px; background-position: 0px var(--dotY); -webkit-mask-image: radial-gradient(560px 380px at var(--glowX) var(--glowY), #000, transparent); mask-image: radial-gradient(560px 380px at var(--glowX) var(--glowY), #000, transparent)"></div>
-
-  <div style="position: relative; z-index: 1">
-
-    <!-- NAV -->
-    <div style="position: sticky; top: 0; z-index: 30; background: rgba(251,246,236,0.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 2px solid #1E1736">
-      <div style="max-width: 1160px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
-        <a href="#top" style="display: flex; align-items: center; gap: 10px">
-          <svg width="38" height="38" viewBox="0 0 120 120" role="img" aria-label="Skolo mark">
-            <rect width="120" height="120" rx="28" fill="#6A4CFF"/>
-            <rect x="28" y="52" width="64" height="40" rx="14" fill="#FFFFFF"/>
-            <path d="M44 88 L38 106 L62 90 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
-            <circle cx="46" cy="72" r="4" fill="#6A4CFF"/><circle cx="60" cy="72" r="4" fill="#6A4CFF"/><circle cx="74" cy="72" r="4" fill="#6A4CFF"/>
-            <polygon points="60,20 100,37 60,54 20,37" fill="#FFC93C" stroke="#6A4CFF" stroke-width="4" stroke-linejoin="round"/>
-          </svg>
-          <span style="font-family: 'Fraunces', Georgia, serif; font-size: 28px; font-weight: 700; letter-spacing: -0.02em">Skolo AI</span>
-        </a>
-        <div class="navlinks" style="display: flex; gap: 28px; font-size: 15px; font-weight: 700">
-          <a href="#how">How it works</a>
-          <a href="#subjects">Subjects</a>
-          <a href="#price">Pricing</a>
-          <a href="#schools">For schools</a>
-        </div>
-        <a class="btn" href="#start" style="background: #25D366; color: #0B2A14; font-weight: 800; font-size: 15px; padding: 12px 20px; border-radius: 999px; border: 2px solid #1E1736; box-shadow: 3px 3px 0 #1E1736">Chat on WhatsApp</a>
-      </div>
-      <div aria-hidden="true" style="height: 4px; width: var(--progress); background: #FF7A3D"></div>
-    </div>
-
-    <!-- HERO -->
-    <div id="top" style="max-width: 1160px; margin: 0 auto; padding: 72px 24px 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 28px">
-      <div style="background: #FFC93C; border: 2px solid #1E1736; border-radius: 999px; padding: 8px 18px; font-size: 14px; font-weight: 800; transform: rotate(-2deg)">For Grade 10–12 learners · CAPS</div>
-      <h1 style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: clamp(52px, 9vw, 124px); font-weight: 700; letter-spacing: -0.03em; line-height: 0.96">Sharp minds,<br><span style="background: linear-gradient(transparent 62%, #FFC93C 62%, #FFC93C 92%, transparent 92%); padding: 0 8px">better marks.</span></h1>
-      <p style="margin: 0; font-size: 21px; line-height: 1.55; max-width: 620px; color: #4A4262">A tutor in your pocket. Send a question or a photo of the problem on WhatsApp and get it explained step by step, in seconds, the way the NSC awards marks.</p>
-      <div style="display: flex; flex-wrap: wrap; gap: 16px; justify-content: center">
-        <a id="start" class="btn" href="#start" style="background: #25D366; color: #0B2A14; font-weight: 800; font-size: 18px; padding: 18px 32px; border-radius: 999px; border: 2px solid #1E1736; box-shadow: 4px 4px 0 #1E1736">Try 3 questions free</a>
-        <a class="btn" href="#how" style="background: #FFFFFF; font-weight: 800; font-size: 18px; padding: 18px 32px; border-radius: 999px; border: 2px solid #1E1736; box-shadow: 4px 4px 0 #1E1736">See how it works</a>
-      </div>
-    </div>
-
-    <!-- HERO COLLAGE -->
-    <div style="position: relative; max-width: 1000px; margin: 0 auto; padding: 56px 24px 24px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 40px">
-      <div style="flex: 0 1 320px; background: #FFFFFF; border: 2px solid #1E1736; border-radius: 12px; padding: 14px 14px 22px; box-shadow: 6px 6px 0 #1E1736; transform: translateY(var(--polaY)) rotate(-4deg)">
-        <div style="background: #FFF3C4; border-radius: 6px; padding: 22px 18px; display: flex; flex-direction: column; gap: 8px">
-          <div style="font-size: 12px; font-weight: 800; letter-spacing: 0.1em; color: #6A4CFF">PHOTO FROM LEARNER</div>
-          <div style="font-family: 'Fraunces', Georgia, serif; font-size: 30px; font-weight: 600">x² − 5x + 6 = 0</div>
-          <div style="font-size: 14px; font-weight: 600">Q2.3 Solve for x</div>
-        </div>
-      </div>
-      <div style="flex: 0 1 380px; background: #FFFFFF; border: 2px solid #1E1736; border-radius: 24px; padding: 20px; box-shadow: 6px 6px 0 #1E1736; transform: translateY(var(--chatY)) rotate(2deg); display: flex; flex-direction: column; gap: 10px">
-        <div style="display: flex; align-items: center; gap: 10px; padding-bottom: 10px; border-bottom: 2px dashed #D9D2C2">
-          <div style="width: 34px; height: 34px; border-radius: 50%; background: #6A4CFF; color: #FFFFFF; font-weight: 800; display: flex; align-items: center; justify-content: center">S</div>
-          <div style="font-weight: 800">Skolo <span style="font-weight: 600; color: #4A4262">· online</span></div>
-        </div>
-        <div style="background: #EFE9FF; border-radius: 16px 16px 16px 4px; padding: 12px 14px; font-size: 15px; line-height: 1.5">Two numbers that multiply to 6 and add to −5? That's −2 and −3.</div>
-        <div style="background: #EFE9FF; border-radius: 16px 16px 16px 4px; padding: 12px 14px; font-size: 15px; line-height: 1.5">So (x − 2)(x − 3) = 0 and <b>x = 2 or x = 3</b>. Write the factors down for your method mark.</div>
-      </div>
-      <div aria-hidden="true" style="position: absolute; right: 2%; top: 0; width: 130px; height: 130px; border-radius: 50%; background: #FF7A3D; border: 2px solid #1E1736; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 800; font-size: 15px; line-height: 1.2; color: #1E1736; transform: rotate(var(--spin))">R50<br>a month<br>≈ 2 kotas</div>
-    </div>
-
-    <!-- SUBJECTS -->
-    <div id="subjects" style="max-width: 1160px; margin: 0 auto; padding: 80px 24px 24px">
-      <h2 class="reveal" style="margin: 0 0 28px; font-family: 'Fraunces', Georgia, serif; font-size: clamp(36px, 5vw, 64px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.04; text-align: center">Every subject on your timetable.</h2>
-      <div class="reveal" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 14px">
-        <div style="background: #FFC93C; border: 2px solid #1E1736; border-radius: 999px; padding: 12px 22px; font-weight: 800; font-size: 17px; transform: rotate(-2deg)">Mathematics</div>
-        <div style="background: #FFB3A0; border: 2px solid #1E1736; border-radius: 999px; padding: 12px 22px; font-weight: 800; font-size: 17px; transform: rotate(1.5deg)">Maths Literacy</div>
-        <div style="background: #C9BBFF; border: 2px solid #1E1736; border-radius: 999px; padding: 12px 22px; font-weight: 800; font-size: 17px; transform: rotate(-1deg)">Physical Sciences</div>
-        <div style="background: #A8F0C6; border: 2px solid #1E1736; border-radius: 999px; padding: 12px 22px; font-weight: 800; font-size: 17px; transform: rotate(2deg)">Life Sciences</div>
-        <div style="background: #BFE3FF; border: 2px solid #1E1736; border-radius: 999px; padding: 12px 22px; font-weight: 800; font-size: 17px; transform: rotate(-1.5deg)">Geography</div>
-        <div style="background: #FFC93C; border: 2px solid #1E1736; border-radius: 999px; padding: 12px 22px; font-weight: 800; font-size: 17px; transform: rotate(1deg)">English HL</div>
-        <div style="background: #FFB3A0; border: 2px solid #1E1736; border-radius: 999px; padding: 12px 22px; font-weight: 800; font-size: 17px; transform: rotate(-2deg)">English FAL</div>
-        <div style="background: #C9BBFF; border: 2px solid #1E1736; border-radius: 999px; padding: 12px 22px; font-weight: 800; font-size: 17px; transform: rotate(1.5deg)">Afrikaans FAL</div>
-      </div>
-    </div>
-
-    <!-- HOW IT WORKS: REPORT CARD -->
-    <div id="how" style="max-width: 1160px; margin: 0 auto; padding: 96px 24px 24px">
-      <div class="reveal" style="background: #FFFFFF; border: 2px solid #1E1736; border-radius: 28px; box-shadow: 8px 8px 0 #1E1736; overflow: hidden">
-        <div style="background: #1E1736; color: #FBF6EC; padding: 18px 28px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-weight: 800"><span>Skolo · how it works</span><span style="color: #FFC93C">Result: better marks</span></div>
-        <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; padding: 32px 28px; border-bottom: 2px dashed #D9D2C2">
-          <div style="font-family: 'Fraunces', Georgia, serif; font-size: 80px; font-weight: 700; line-height: 0.9; color: #6A4CFF; flex: 0 0 80px">1</div>
-          <div style="flex: 1 1 300px"><h3 style="margin: 0 0 6px; font-size: 28px; font-weight: 800; letter-spacing: -0.02em">Send it</h3><p style="margin: 0; font-size: 17px; line-height: 1.6; color: #4A4262">Type the question or take a photo of the problem. No app to download, it all happens in WhatsApp.</p></div>
-        </div>
-        <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; padding: 32px 28px; border-bottom: 2px dashed #D9D2C2">
-          <div style="font-family: 'Fraunces', Georgia, serif; font-size: 80px; font-weight: 700; line-height: 0.9; color: #FF7A3D; flex: 0 0 80px">2</div>
-          <div style="flex: 1 1 300px"><h3 style="margin: 0 0 6px; font-size: 28px; font-weight: 800; letter-spacing: -0.02em">Get the steps</h3><p style="margin: 0; font-size: 17px; line-height: 1.6; color: #4A4262">A clear, step-by-step explanation in seconds. Ask again as many times as you need, day or night.</p></div>
-        </div>
-        <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; padding: 32px 28px">
-          <div style="font-family: 'Fraunces', Georgia, serif; font-size: 80px; font-weight: 700; line-height: 0.9; color: #1AA06B; flex: 0 0 80px">3</div>
-          <div style="flex: 1 1 300px"><h3 style="margin: 0 0 6px; font-size: 28px; font-weight: 800; letter-spacing: -0.02em">Earn the marks</h3><p style="margin: 0; font-size: 17px; line-height: 1.6; color: #4A4262">Exam technique and past-paper patterns, explained the way the marker awards marks.</p></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- VOICE BAND -->
-    <div style="margin-top: 80px; background: #6A4CFF; color: #FFFFFF; border-top: 2px solid #1E1736; border-bottom: 2px solid #1E1736">
-      <div class="reveal" style="max-width: 1000px; margin: 0 auto; padding: 72px 24px; text-align: center">
-        <div style="font-family: 'Fraunces', Georgia, serif; font-size: clamp(30px, 4.6vw, 58px); font-weight: 600; line-height: 1.12; letter-spacing: -0.02em">Like an older sibling who aced Matric and really wants you to win.</div>
-      </div>
-    </div>
-
-    <!-- PRICING RECEIPT -->
-    <div id="price" style="max-width: 1160px; margin: 0 auto; padding: 96px 24px 24px; display: flex; flex-wrap: wrap; gap: 40px; align-items: center">
-      <div class="reveal" style="flex: 1 1 340px; display: flex; flex-direction: column; gap: 14px">
-        <h2 style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: clamp(36px, 5vw, 64px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.04">Premium help, seriously affordable.</h2>
-        <p style="margin: 0; font-size: 19px; line-height: 1.6; color: #4A4262">One-on-one tutoring usually costs R300 or more an hour. Skolo is just R50 a month — about the price of 2 kotas.</p>
-      </div>
-      <div class="reveal" style="flex: 1 1 340px; background: #FFFFFF; border: 2px solid #1E1736; border-radius: 20px; box-shadow: 8px 8px 0 #1E1736; padding: 32px; font-family: 'Plus Jakarta Sans', sans-serif; transform: rotate(1.5deg)">
-        <div style="font-size: 13px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #4A4262; padding-bottom: 14px; border-bottom: 2px dashed #D9D2C2">Your receipt</div>
-        <div style="display: flex; justify-content: space-between; gap: 12px; padding: 14px 0; font-size: 17px; font-weight: 600; border-bottom: 2px dashed #D9D2C2"><span>Human tutor</span><span style="color: #4A4262; text-decoration: line-through">R300+ / hour</span></div>
-        <div style="display: flex; justify-content: space-between; gap: 12px; padding: 14px 0; font-size: 17px; font-weight: 600; border-bottom: 2px dashed #D9D2C2"><span>Skolo tutor, all subjects</span><span>day and night</span></div>
-        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-top: 16px"><span style="font-weight: 800; font-size: 18px">You pay</span><span style="font-family: 'Fraunces', Georgia, serif; font-size: 52px; font-weight: 700; color: #6A4CFF; line-height: 1">R50<span style="font-size: 18px; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; color: #4A4262"> / month</span></span></div>
-        <a class="btn" href="#start" style="display: block; text-align: center; margin-top: 20px; background: #25D366; color: #0B2A14; font-weight: 800; font-size: 17px; padding: 16px; border-radius: 999px; border: 2px solid #1E1736; box-shadow: 3px 3px 0 #1E1736">Start on WhatsApp</a>
-      </div>
-    </div>
-
-    <!-- SCHOOLS -->
-    <div id="schools" style="max-width: 1160px; margin: 0 auto; padding: 80px 24px 24px">
-      <div class="reveal" style="background: #FFC93C; border: 2px solid #1E1736; border-radius: 32px; box-shadow: 8px 8px 0 #1E1736; padding: clamp(28px, 5vw, 56px); display: flex; flex-wrap: wrap; gap: 40px; align-items: center">
-        <div style="flex: 1 1 340px; display: flex; flex-direction: column; gap: 16px">
-          <div style="font-size: 14px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase">For schools</div>
-          <h2 style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: clamp(34px, 4.6vw, 56px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.05">Finals are coming. Put Skolo on the wall.</h2>
-          <p style="margin: 0; font-size: 18px; line-height: 1.6">Print a poster, pin it up, and learners scan the QR code to start chatting with Skolo on WhatsApp.</p>
-          <a class="btn" href="#schools" style="align-self: flex-start; background: #1E1736; color: #FFFFFF; font-weight: 800; font-size: 17px; padding: 16px 28px; border-radius: 999px">Get the school poster</a>
-        </div>
-        <div style="flex: 1 1 280px; display: flex; justify-content: center">
-          <div style="width: 270px; max-width: 100%; background: #FFFFFF; border: 2px solid #1E1736; border-radius: 16px; padding: 24px; text-align: center; display: flex; flex-direction: column; gap: 14px; align-items: center; transform: rotate(var(--tilt))">
-            <div style="font-family: 'Fraunces', Georgia, serif; font-size: 30px; font-weight: 700; line-height: 1.05">Stuck at 2am?<br>Send it to Skolo.</div>
-            <div style="width: 150px; height: 150px; border: 2px dashed #1E1736; border-radius: 12px; display: flex; align-items: center; justify-content: center; padding: 12px; box-sizing: border-box; font-size: 13px; font-weight: 700; color: #4A4262">[QR code → WhatsApp bot]</div>
-            <div style="font-size: 14px; font-weight: 700">Sharp minds, better marks.</div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- CTA + FOOTER -->
-    <div style="max-width: 1160px; margin: 0 auto; padding: 96px 24px 32px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 24px">
-      <h2 class="reveal" style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: clamp(42px, 7vw, 92px); font-weight: 700; letter-spacing: -0.03em; line-height: 1">Your gateway to an <span style="background: linear-gradient(transparent 62%, #FFC93C 62%, #FFC93C 92%, transparent 92%); padding: 0 8px">80% average.</span></h2>
-      <a class="btn" href="#start" style="background: #25D366; color: #0B2A14; font-weight: 800; font-size: 19px; padding: 20px 36px; border-radius: 999px; border: 2px solid #1E1736; box-shadow: 4px 4px 0 #1E1736">Get sharp. Get Skolo.</a>
-    </div>
-    <div style="max-width: 1160px; margin: 0 auto; padding: 40px 24px 48px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; font-size: 14px; font-weight: 600; color: #4A4262; border-top: 2px solid #1E1736">
-      <div>Skolo is operated by SKOLO EDTECH (Pty) Ltd, South Africa. · <a href="terms.html" style="text-decoration: underline">Terms &amp; Conditions</a></div>
-      <div>Mathematics · Maths Lit · Physical Sciences · Life Sciences · Geography · English · Afrikaans FAL</div>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="/logo.svg" alt="" width="36" height="36">Skolo AI</a>
+    <nav class="nav-links" id="menu" aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#subjects">Subjects</a>
+      <a href="#price">Pricing</a>
+      <a href="#schools">For schools</a>
+      <a href="/about.html">About</a>
+    </nav>
+    <div class="nav-end">
+      <a class="btn wa sm" href="https://wa.me/27625380706?text=Hi%20Skolo" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><span><span class="long">Chat on </span>WhatsApp</span></a>
+      <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 8h14"/><path d="M5 16h14"/></svg></button>
     </div>
   </div>
-</div>
+  <div class="progress" aria-hidden="true"></div>
+</header>
+<main id="main">
 
-<script>
-// 1. Put your WhatsApp link here once you have it, e.g. 'https://wa.me/27XXXXXXXXX?text=Hi%20Skolo'
-var WHATSAPP_URL = 'https://wa.me/27625380706?text=Hi%20Skolo';
+  <section class="hero board">
+    <div class="wrap">
+      <div>
+        <p class="for enter">For Grade 10–12 learners · CAPS</p>
+        <h1 class="enter" style="--i:1">Sharp minds,<br>better marks.</h1>
+        <p class="lead enter" style="--i:2">A tutor in your pocket. Send a question or a photo of the problem on WhatsApp and get it explained step by step, in seconds, the way the NSC awards marks.</p>
+        <div class="actions enter" id="start" style="--i:3">
+          <a class="btn" href="https://wa.me/27625380706?text=Hi%20Skolo" target="_blank" rel="noopener">Try 3 questions free</a>
+          <a class="btn quiet" href="#how">See how it works</a>
+        </div>
+        <p class="chalk cost enter" style="--i:4">R50 a month ≈ 2 kotas</p>
+      </div>
+      <div class="demo">
+        <div data-drift="0.07">
+          <figure class="photo pop" style="--d:.45s">
+            <div><strong>x² − 5x + 6 = 0</strong><span>Q2.3 Solve for x</span></div>
+            <figcaption>Photo from learner</figcaption>
+          </figure>
+        </div>
+        <div class="chat">
+          <div class="chat-who pop" style="--d:.95s"><img src="/logo.svg" alt="" width="32" height="32"><p>Skolo <span>· online</span></p></div>
+          <p class="bubble-demo pop" style="--d:1.25s">Two numbers that multiply to 6 and add to −5? That's −2 and −3.</p>
+          <p class="bubble-demo pop" style="--d:1.85s">So (x − 2)(x − 3) = 0 and <b>x = 2 or x = 3</b>. Write the factors down for your method mark.</p>
+        </div>
+      </div>
+    </div>
+  </section>
 
-if (WHATSAPP_URL) {
-  document.querySelectorAll('a[href="#start"]').forEach(function (a) {
-    a.href = WHATSAPP_URL; a.target = '_blank'; a.rel = 'noopener';
-  });
-}
+  <section class="section" id="subjects">
+    <div class="wrap">
+      <h2 data-reveal style="margin-bottom:36px">Every subject on your timetable.</h2>
+      <ul class="timetable" data-reveal>
+        <li><b>Mathematics</b><span aria-hidden="true">x² − 5x + 6 = 0</span></li>
+        <li><b>Maths Literacy</b><span aria-hidden="true">R50 ÷ 30 days</span></li>
+        <li><b>Physical Sciences</b><span aria-hidden="true">F = ma</span></li>
+        <li><b>Life Sciences</b><span aria-hidden="true">DNA → RNA</span></li>
+        <li><b>Geography</b><span aria-hidden="true">gradient = VI ÷ HE</span></li>
+        <li><b>English HL</b><span aria-hidden="true">theme, tone, diction</span></li>
+        <li><b>English FAL</b><span aria-hidden="true">read, then sum it up</span></li>
+        <li><b>Afrikaans FAL</b><span aria-hidden="true">Ek leer elke dag</span></li>
+      </ul>
+    </div>
+  </section>
 
-// Scroll-driven motion: updates CSS variables used by the dot matrix, floating cards and sticker.
-var root = document.documentElement;
-var ticking = false;
-function update() {
-  ticking = false;
-  var y = window.scrollY || 0;
-  var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-  var p = Math.min(1, Math.max(0, y / max));
-  var set = function (k, v) { root.style.setProperty('--' + k, v); };
-  set('dotY', (-y * 0.3).toFixed(1) + 'px');
-  set('glowY', Math.round(y + 380) + 'px');
-  set('glowX', (50 + 32 * Math.sin(y / 380)).toFixed(1) + '%');
-  set('polaY', Math.max(-70, -y * 0.07).toFixed(1) + 'px');
-  set('chatY', Math.max(-40, -y * 0.04).toFixed(1) + 'px');
-  set('spin', (y * 0.12).toFixed(1) + 'deg');
-  set('tilt', (-3 + Math.min(6, y / 700)).toFixed(2) + 'deg');
-  set('progress', (p * 100).toFixed(1) + '%');
-}
-window.addEventListener('scroll', function () {
-  if (!ticking) { ticking = true; requestAnimationFrame(update); }
-}, { passive: true });
-update();
-</script>
+  <section id="how" style="padding-bottom:var(--section)">
+    <div class="wrap">
+      <h2 data-reveal>How it works</h2>
+      <div class="how-grid">
+        <div class="sum board" role="img" aria-label="A chalkboard solving x squared minus 5x plus 6 equals 0, one step at a time, ending in a big tick">
+          <p class="chalk q s1">x² − 5x + 6 = 0</p>
+          <p class="chalk s2">(x − 2)(x − 3) = 0</p>
+          <p class="chalk s3">x = 2 or x = 3</p>
+          <div class="marks"><svg class="" viewBox="0 0 220 190" fill="none" stroke="#FFC93C" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="M24 104 C40 116 58 138 74 164 C104 104 146 54 198 20" stroke-width="17"/><path pathLength="1" d="M96 176 C130 170 164 168 196 171" stroke="#FFFFFF" stroke-width="5"/></svg><span>method mark,<br>answer mark</span></div>
+        </div>
+        <ol class="steps">
+          <li><h3>Send it</h3><p>Type the question or take a photo of the problem. No app to download, it all happens in WhatsApp.</p></li>
+          <li><h3>Get the steps</h3><p>A clear, step-by-step explanation in seconds. Ask again as many times as you need, day or night.</p></li>
+          <li><h3>Earn the marks</h3><p>Exam technique and past-paper patterns, explained the way the marker awards marks.</p></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="section board voice">
+    <div class="wrap"><p>Like an older sibling who aced Matric and really wants you to win.</p></div>
+  </section>
+
+  <section class="section" id="price">
+    <div class="wrap split">
+      <div data-reveal="left">
+        <h2>Premium help, seriously affordable.</h2>
+        <p class="lead">One-on-one tutoring usually costs R300 or more an hour. Skolo is just R50 a month, about the price of 2 kotas.</p>
+        <p class="chalk">R50 ÷ 30 days<br>≈ R1.67 a day</p>
+      </div>
+      <div class="slip" data-reveal="right">
+        <h3>Your receipt</h3>
+        <dl>
+          <div><dt>Human tutor</dt><dd><s>R300+ / hour</s></dd></div>
+          <div><dt>Skolo tutor, all subjects</dt><dd>day and night</dd></div>
+          <div class="total"><dt>You pay</dt><dd class="big-price">R50 <small>/ month</small></dd></div>
+        </dl>
+        <a class="btn wa block" href="https://wa.me/27625380706?text=Hi%20Skolo" target="_blank" rel="noopener" style="margin-top:20px">Start on WhatsApp</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section schools" id="schools">
+    <div class="wrap split">
+      <div data-reveal="left">
+        <h2>Finals are coming. Put Skolo on the wall.</h2>
+        <p class="lead">For schools: print a poster, pin it up, and learners scan the QR code to start chatting with Skolo on WhatsApp.</p>
+        <a class="btn dark" href="/poster.html">Get the school poster</a>
+      </div>
+      <div data-reveal="right">
+        <div class="poster-mini">
+          <strong>Stuck at 2am?<br>Send it to Skolo.</strong>
+          <div class="qr"><img src="/qr.svg" alt="QR code that opens a WhatsApp chat with Skolo" width="148" height="148"></div>
+          <p class="chalk">Sharp minds, better marks.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section board finale">
+    <div class="wrap">
+      <div data-reveal class="draw"><svg class="" viewBox="0 0 220 190" fill="none" stroke="#FFC93C" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="M24 104 C40 116 58 138 74 164 C104 104 146 54 198 20" stroke-width="15"/><path pathLength="1" d="M96 176 C130 170 164 168 196 171" stroke="#FFFFFF" stroke-width="5"/></svg></div>
+      <h2 data-reveal>Your gateway to an 80% average.</h2>
+      <a class="btn" data-reveal href="https://wa.me/27625380706?text=Hi%20Skolo" target="_blank" rel="noopener">Get sharp. Get Skolo.</a>
+    </div>
+  </section>
+
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div>
+        <a class="brand" href="/"><img src="/logo.svg" alt="" width="36" height="36">Skolo AI</a>
+        <p>Mathematics, Maths Lit, Physical Sciences, Life Sciences, Geography, English and Afrikaans FAL.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="/about.html">About and pricing</a>
+        <a href="/terms.html">Terms &amp; Conditions</a>
+        <a href="/terms.html#subscription">Subscription</a>
+        <a href="/terms.html#cancellation">Cancellation</a>
+        <a href="/terms.html#refund">Refunds</a>
+        <a href="/privacy.html">Privacy Policy</a>
+        <a href="/poster.html">School poster</a>
+      </nav>
+    </div>
+    <div class="footer-legal">
+      <p>Skolo is operated by SKOLO EDTECH (Pty) Ltd, South Africa (Reg. 2026/848084/07). Skolo provides educational support and does not issue accredited qualifications or certifications.</p>
+      <p>&copy; 2026 SKOLO EDTECH (Pty) Ltd. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
 </body>
 </html>

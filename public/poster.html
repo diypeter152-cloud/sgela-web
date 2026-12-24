@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skolo AI · School poster</title>
+<meta name="description" content="Print this A4 poster and pin it up. Learners scan the QR code to start chatting with Skolo on WhatsApp.">
+<meta name="theme-color" content="#0E3B2E">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Caveat:wght@600;700&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="/site.css">
+<script src="/site.js" defer></script>
+<style>
+.poster-page { display: grid; justify-items: center; gap: 36px; padding-block: clamp(40px, 6vw, 72px); }
+.poster-intro { text-align: center; display: grid; justify-items: center; gap: 14px; }
+.poster-intro h1 { font-size: clamp(36px, 5vw, 60px); }
+/* sized in poster widths, so screen and paper look the same */
+.sheet { container-type: inline-size; width: min(100%, 640px); aspect-ratio: 210 / 297; background: var(--board); color: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.sheet > div { height: 100%; padding: 8cqw; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; }
+.sheet .name { display: flex; align-items: center; gap: 2cqw; font: 700 5.4cqw/1 var(--display); }
+.sheet .name img { width: 9cqw; height: 9cqw; }
+.sheet h2 { font-size: 10.2cqw; white-space: nowrap; line-height: 1; letter-spacing: -0.03em; }
+.sheet .code { width: 48cqw; padding: 6cqw; background: #fff; border-radius: 3cqw; }
+.sheet .code img { width: 100%; }
+.sheet .scan { font: 700 4.2cqw/1.35 var(--body); max-width: 70cqw; }
+.sheet .chalk { font-size: 8.4cqw; }
+@page { size: A4 portrait; margin: 0; }
+@media print {
+  .nav, .footer, .poster-intro, .skip { display: none !important; }
+  html, body { background: var(--board); }
+  .poster-page { display: block; padding: 0; max-width: none; }
+  .sheet { width: 210mm; height: 296.5mm; aspect-ratio: auto; animation: none; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/logo.svg" alt="" width="36" height="36">Skolo AI</a>
+    <nav class="nav-links" id="menu" aria-label="Main">
+      <a href="/#how">How it works</a>
+      <a href="/#subjects">Subjects</a>
+      <a href="/#price">Pricing</a>
+      <a href="/#schools">For schools</a>
+      <a href="/about.html">About</a>
+    </nav>
+    <div class="nav-end">
+      <a class="btn wa sm" href="https://wa.me/27625380706?text=Hi%20Skolo" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><span><span class="long">Chat on </span>WhatsApp</span></a>
+      <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 8h14"/><path d="M5 16h14"/></svg></button>
+    </div>
+  </div>
+  <div class="progress" aria-hidden="true"></div>
+</header>
+<main id="main" class="wrap poster-page">
+  <div class="poster-intro">
+    <h1 class="enter">School poster</h1>
+    <p class="lead enter" style="--i:1">Print it on A4 and pin it up. Learners scan the QR code to start chatting with Skolo on WhatsApp.</p>
+    <button class="btn enter" style="--i:2" type="button" onclick="window.print()">Print or save as PDF</button>
+  </div>
+  <section class="sheet enter" style="--i:3" aria-label="Poster preview">
+    <div>
+      <p class="name"><img src="/logo.svg" alt="" width="58" height="58">Skolo AI</p>
+      <h2>Stuck at 2am?<br>Send it to Skolo.</h2>
+      <div class="code"><img src="/qr.svg" alt="QR code that opens a WhatsApp chat with Skolo" width="240" height="240"></div>
+      <p class="scan">Scan to chat on WhatsApp. Your first 3 questions are free.</p>
+      <p class="chalk">Sharp minds, better marks.</p>
+    </div>
+  </section>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div>
+        <a class="brand" href="/"><img src="/logo.svg" alt="" width="36" height="36">Skolo AI</a>
+        <p>Mathematics, Maths Lit, Physical Sciences, Life Sciences, Geography, English and Afrikaans FAL.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="/about.html">About and pricing</a>
+        <a href="/terms.html">Terms &amp; Conditions</a>
+        <a href="/terms.html#subscription">Subscription</a>
+        <a href="/terms.html#cancellation">Cancellation</a>
+        <a href="/terms.html#refund">Refunds</a>
+        <a href="/privacy.html">Privacy Policy</a>
+        <a href="/poster.html">School poster</a>
+      </nav>
+    </div>
+    <div class="footer-legal">
+      <p>Skolo is operated by SKOLO EDTECH (Pty) Ltd, South Africa (Reg. 2026/848084/07). Skolo provides educational support and does not issue accredited qualifications or certifications.</p>
+      <p>&copy; 2026 SKOLO EDTECH (Pty) Ltd. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

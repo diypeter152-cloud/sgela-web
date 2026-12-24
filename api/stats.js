@@ -36,23 +36,23 @@ export default async function handler(req, res) {
   res.status(200).send(`<!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Skolo — Funnel</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap">
 <style>
-  :root{--bg:#0E0C1D;--card:#15132B;--text:#F3F1FB;--muted:#A9A4C7;--accent:#8B7BFF}
+  :root{--bg:#0E3B2E;--text:#FFFFFF;--muted:#D5E5DC;--accent:#FFC93C}
   *{box-sizing:border-box}
-  body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:
-    radial-gradient(800px 400px at 80% -10%,rgba(139,123,255,0.16),transparent 60%),var(--bg);
+  body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);
     color:var(--text);margin:0;padding:34px 18px}
   main{max-width:620px;margin:0 auto}
-  h1{font-size:24px;margin:0 0 2px}
+  h1{font-family:'Bricolage Grotesque','Plus Jakarta Sans',system-ui,sans-serif;font-size:28px;letter-spacing:-.02em;margin:0 0 2px}
   .sub{color:var(--muted);font-size:13px;margin-bottom:24px}
   .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:26px}
   .kpi{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:16px;text-align:center}
   .kpi .n{font-size:26px;font-weight:800}
   .kpi .k{color:var(--muted);font-size:12px;margin-top:2px}
   .row{margin:12px 0}
-  .lbl{font-size:14px;margin-bottom:5px;color:#D8D4EC}
+  .lbl{font-size:14px;margin-bottom:5px;color:#D5E5DC}
   .track{position:relative;background:rgba(255,255,255,0.05);border-radius:10px;height:34px;overflow:hidden}
-  .fill{position:absolute;inset:0 auto 0 0;background:linear-gradient(135deg,#8B7BFF,#B57BFF);border-radius:10px}
+  .fill{position:absolute;inset:0 auto 0 0;background:#16794F;border-radius:10px}
   .v{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-weight:700;font-size:14px}
   .foot{color:var(--muted);font-size:12px;margin-top:22px;line-height:1.6}
   .refresh{color:var(--accent);text-decoration:none}

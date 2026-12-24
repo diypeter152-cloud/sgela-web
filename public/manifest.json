@@ -4,8 +4,8 @@
   "description": "Your personal Grade 12 tutor for Physical Sciences and Life Sciences.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#15132B",
-  "theme_color": "#15132B",
+  "background_color": "#0E3B2E",
+  "theme_color": "#0E3B2E",
   "orientation": "portrait",
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
