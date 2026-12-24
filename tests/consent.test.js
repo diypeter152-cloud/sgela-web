@@ -91,3 +91,16 @@ test("consent: never assumed if it can't be saved; buttons fall back to text", a
   assert.match(await say("hello"), /reply \*YES\* or \*NO\*/); assert.equal(sent.at(-1).type, "text");
   assert.equal(asked, 0);
 });
+
+test("always-paid numbers: matched exactly, in local or international form", async () => {
+  const { alwaysPaid } = await import("../api/_wauser.js");
+  assert.ok(alwaysPaid("27821234567", "082 123 4567"));
+  assert.ok(alwaysPaid("27821234567", "27110000000, +27 82 123 4567"));
+  assert.ok(!alwaysPaid("27821234568", "0821234567"));
+  assert.ok(!alwaysPaid("27821234567", "")); assert.ok(!alwaysPaid("27821234567", "4567, ,"));
+
+  start({ msgCount: 9, refCode: "SK1234", consent: { by: "adult", at: "x", v: 1 } });
+  assert.match(await say("Question"), /R50\/month/);
+  process.env.SKOLO_ALWAYS_PAID = "27";
+  try { assert.equal(await say("Question"), "Answer"); } finally { delete process.env.SKOLO_ALWAYS_PAID; }
+});

@@ -16,6 +16,13 @@ const DAY = 86400;
 
 function now() { return Math.floor(Date.now() / 1000); }
 
+// Numbers that always count as paid (the owner, testers). Set in Vercel, never in code:
+//   SKOLO_ALWAYS_PAID = 27821234567, 082 765 4321
+const localToIntl = (n) => String(n).replace(/\D/g, "").replace(/^0(?=\d{9}$)/, "27");
+export function alwaysPaid(number, list = process.env.SKOLO_ALWAYS_PAID || "") {
+  return list.split(",").map(localToIntl).filter(Boolean).includes(localToIntl(number));
+}
+
 // Deterministic, friendly referral code for a number, e.g. "SK7F2A".
 export function refCodeFor(number) {
   const h = crypto.createHash("sha1").update("skolo:" + number).digest("hex");
@@ -44,7 +51,9 @@ export async function getUser(number) {
     try { await kvSet(`wauser:${number}`, JSON.stringify(u), 400 * DAY); } catch {}
   }
   if (isNew) { try { await kvIncr("stat:newusers"); } catch {} }
-  return withState(u);
+  const user = withState(u);
+  if (alwaysPaid(number)) user.state = "paid";
+  return user;
 }
 
 function withState(u) {
