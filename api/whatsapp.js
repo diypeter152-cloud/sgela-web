@@ -167,7 +167,7 @@ async function handleMessage(req) {
       }
     }
 
-    await sendWhatsApp(from, answer + suffix);
+    await sendWhatsApp(from, plainForWhatsApp(answer) + suffix);
     await bumpCount(from, user);
   }
 }
@@ -195,6 +195,217 @@ async function fetchWhatsAppImage(mediaId) {
       .then((r) => r.arrayBuffer());
     return Buffer.from(buf).toString("base64");
   } catch (e) { console.error("fetchWhatsAppImage", e); return null; }
+}
+
+// ---- WhatsApp can't render LaTeX, so turn answers into plain text ----
+// The shared system prompt asks for LaTeX because the web app renders it.
+// $$\frac{9}{8}$$ becomes 9/8, x^2 becomes x², and markers such as
+// [correct] and ** are removed or changed to WhatsApp's own *bold*.
+const LATEX_SYMBOLS = {
+  times: " × ", div: " ÷ ", cdot: "·", pm: " ± ", mp: " ∓ ", ast: "*",
+  approx: " ≈ ", neq: " ≠ ", ne: " ≠ ", le: " ≤ ", leq: " ≤ ", ge: " ≥ ", geq: " ≥ ",
+  lt: " < ", gt: " > ", equiv: " ≡ ", sim: " ~ ", propto: " ∝ ", cong: " ≅ ",
+  to: " → ", rightarrow: " → ", longrightarrow: " → ", leftarrow: " ← ", Rightarrow: " ⇒ ",
+  implies: " ⇒ ", Leftrightarrow: " ⇔ ", iff: " ⇔ ", rightleftharpoons: " ⇌ ", leftrightarrow: " ↔ ",
+  infty: "∞", circ: "°", degree: "°", angle: "∠", triangle: "△", parallel: " ∥ ", perp: " ⊥ ",
+  therefore: "∴ ", because: "∵ ", in: " ∈ ", notin: " ∉ ", cup: " ∪ ", cap: " ∩ ", mid: " | ",
+  subset: " ⊂ ", emptyset: "∅", ldots: "...", dots: "...", cdots: "...", prime: "'", ell: "ℓ",
+  quad: "  ", qquad: "  ", checkmark: "✓", partial: "∂",
+  alpha: "α", beta: "β", gamma: "γ", delta: "δ", epsilon: "ε", varepsilon: "ε", eta: "η",
+  theta: "θ", vartheta: "θ", kappa: "κ", lambda: "λ", mu: "μ", nu: "ν", pi: "π", rho: "ρ",
+  sigma: "σ", tau: "τ", phi: "φ", varphi: "φ", chi: "χ", psi: "ψ", omega: "ω",
+  Gamma: "Γ", Delta: "Δ", Theta: "Θ", Lambda: "Λ", Pi: "Π", Sigma: "Σ", Phi: "Φ", Psi: "Ψ", Omega: "Ω",
+};
+const LATEX_FUNCS = new Set(["sin", "cos", "tan", "cot", "sec", "csc", "arcsin", "arccos", "arctan", "log", "ln", "exp", "max", "min", "lim", "sum", "prod", "int"]);
+const LATEX_BIG = { sum: "Σ", prod: "Π", int: "∫" };
+const LATEX_IGNORE = new Set(["left", "right", "big", "Big", "bigg", "Bigg", "displaystyle", "textstyle", "limits", "nolimits"]);
+const LATEX_UNWRAP = new Set(["text", "textbf", "textit", "textrm", "mathrm", "mathbf", "mathit", "mathsf", "operatorname", "boxed", "ce", "vec", "mathbb", "overline", "underline", "overrightarrow"]);
+const LATEX_ACCENT = { bar: "\u0304", hat: "\u0302", widehat: "\u0302" };
+const SUPERS = { 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹", "+": "⁺", "-": "⁻", "−": "⁻", n: "ⁿ" };
+const SUBS = "₀₁₂₃₄₅₆₇₈₉";
+
+// One number, or one symbol with an optional index: safe without brackets.
+const ATOM = /^(?:\d+(?: \d{3})*(?:[.,]\d+)?|[\p{L}∞](?:_[\p{L}\d]+)?[₀-₉⁰¹²³⁴-⁹]*|d[a-z])°?$/u;
+// The next bit of LaTeX would be multiplied onto what we just wrote.
+const JOINS_NEXT = /^\s*(?:[\p{L}\d([{^]|\\(?:[dt]?frac|sqrt|left|sin|cos|tan|log|ln|Delta|alpha|beta|theta|lambda|pi|mu|omega)(?![a-zA-Z]))/u;
+
+function latexToPlain(s) {
+  let out = "";
+  let i = 0;
+  let gap = false; // put a space before the next letter: "sin" + "x", "v_i" + "Δt"
+
+  const add = (piece) => {
+    if (!piece) return;
+    if (gap && /^[\p{L}\d√∞]/u.test(piece)) out += " ";
+    gap = false;
+    out += piece;
+  };
+  // raw text of a {...} group starting at i (or to the end if it was cut off)
+  const group = () => {
+    let depth = 0;
+    const start = i + 1;
+    for (; i < s.length; i++) {
+      if (s[i] === "\\") { i++; continue; }
+      if (s[i] === "{") depth++;
+      else if (s[i] === "}" && --depth === 0) return s.slice(start, i++);
+    }
+    return s.slice(start);
+  };
+  // the next argument: a group, a command, or a single character
+  const arg = () => {
+    while (s[i] === " ") i++;
+    if (i >= s.length) return "";
+    if (s[i] === "{") return latexToPlain(group()).trim();
+    if (s[i] === "\\") {
+      const start = i;
+      const name = (s.slice(i + 1).match(/^[a-zA-Z]+/) || [s[i + 1] || ""])[0];
+      i += 1 + name.length;
+      while (s[i] === "{") group();
+      return latexToPlain(s.slice(start, i)).trim();
+    }
+    return s[i++];
+  };
+  const option = () => {
+    if (s[i] !== "[") return "";
+    const end = s.indexOf("]", i);
+    if (end < 0) return "";
+    const v = s.slice(i + 1, end);
+    i = end + 1;
+    return v;
+  };
+
+  while (i < s.length) {
+    const c = s[i];
+    if (c === "{") { add(latexToPlain(group())); continue; }
+    if (c === "}") { i++; continue; }
+    if (c === "&" || c === "~") { i++; out += " "; continue; }
+
+    if (c === "^") {
+      i++;
+      const a = arg();
+      out = out.trimEnd();
+      if (a === "°" || a === "'") out += a;
+      else if (a && [...a].every((ch) => SUPERS[ch])) out += [...a].map((ch) => SUPERS[ch]).join("");
+      else if (a) out += [...a].length === 1 ? `^${a}` : `^(${a})`;
+      continue;
+    }
+    if (c === "_") {
+      i++;
+      const a = arg();
+      out = out.trimEnd();
+      if (/^\d+$/.test(a)) out += [...a].map((d) => SUBS[d]).join("");
+      else if (a) { out += `_${a}`; gap = true; }
+      continue;
+    }
+
+    if (c !== "\\") { i++; add(c); continue; }
+
+    const name = (s.slice(i + 1).match(/^[a-zA-Z]+/) || [""])[0];
+    if (!name) {
+      const ch = s[i + 1] || "";
+      i += 2;
+      if (ch === "\\") { option(); out += "\n"; }
+      else if (/[,;: ]/.test(ch)) out += " ";
+      else if (/[%$#&_{}|]/.test(ch)) add(ch);
+      continue; // \! and delimiters such as \( are dropped
+    }
+    i += 1 + name.length;
+
+    if (/^[dt]?frac$/.test(name)) {
+      const top = arg();
+      const bottom = arg();
+      const wrap = (v, ok) => (ok || !v ? v : `(${v})`);
+      let f = wrap(top, ATOM.test(top.replace(/^[-−]/, "")) || /^[\p{L}\d₀-₉²³]+$/u.test(top)) + "/" + wrap(bottom, ATOM.test(bottom));
+      const mixed = /\d$/.test(out) && /^\d+\/\d+$/.test(f);
+      if (mixed) out += " ";
+      else if (/[\p{L}\d)₀-₉⁰-⁹²³]$/u.test(out) || JOINS_NEXT.test(s.slice(i))) f = `(${f})`;
+      add(f);
+    } else if (name === "sqrt") {
+      const n = option();
+      const v = arg();
+      const root = n === "" || n === "2" ? "√" : n === "3" ? "∛" : `${[...n].map((ch) => SUPERS[ch] || ch).join("")}√`;
+      add(root + (ATOM.test(v) && !JOINS_NEXT.test(s.slice(i)) ? v : `(${v})`));
+    } else if (name === "binom") {
+      const n = arg();
+      add(`(${n} choose ${arg()})`);
+    } else if (LATEX_FUNCS.has(name)) {
+      if (/[\p{L}\d)₀-₉⁰-⁹²³]$/u.test(out)) out += " ";
+      out += LATEX_BIG[name] || name;
+      if (name === "lim" || LATEX_BIG[name]) {
+        let from = "";
+        let upTo = "";
+        for (let m; (m = s.slice(i).match(/^\s*([_^])/)); ) {
+          i += m[0].length;
+          if (m[1] === "_") from = arg(); else upTo = arg();
+        }
+        if (from || upTo) out += `(${from}${upTo ? ` to ${upTo}` : ""}) `;
+      }
+      gap = true;
+    } else if (name === "begin") {
+      const env = group();
+      if (env === "array" && s[i] === "{") group();
+    } else if (name === "end") {
+      group();
+    } else if (LATEX_IGNORE.has(name)) {
+      if (s[i] === ".") i++; // \right. is an invisible bracket
+    } else if (LATEX_UNWRAP.has(name)) {
+      const inner = s[i] === "{" ? latexToPlain(group()) : arg();
+      add(inner);
+    } else if (LATEX_ACCENT[name]) {
+      const v = arg();
+      add([...v].length === 1 ? v + LATEX_ACCENT[name] : v);
+    } else if (Object.hasOwn(LATEX_SYMBOLS, name)) {
+      const sym = LATEX_SYMBOLS[name];
+      add(sym);
+      // "\Delta t": that space only ends the command name
+      if (/^[\p{L}∠△]$/u.test(sym)) i += s.slice(i).match(/^ *(?=[\p{L}\d\\])|/u)[0].length;
+    } else {
+      add(name); // unknown command: keep its name, lose the backslash
+    }
+  }
+  return out;
+}
+
+const mathToPlain = (tex) =>
+  latexToPlain(tex.replace(/\s*\n\s*/g, " "))
+    .replace(/(^|[=(,])( *) ([±∓]) +/g, "$1$2$3") // x = ±6
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/([([]) +/g, "$1")
+    .replace(/ +([)\],])/g, "$1")
+    .replace(/ *\n */g, "\n")
+    .trim();
+
+export function plainForWhatsApp(text) {
+  // Keep finished maths aside so the bold rules below can't touch it.
+  const math = [];
+  const keep = (tex) => `\u0000${math.push(mathToPlain(tex)) - 1}\u0000`;
+  let t = String(text ?? "").replace(/\r\n/g, "\n").replace(/\u0000/g, "");
+
+  t = t
+    .replace(/\$\$([\s\S]+?)\$\$/g, (_, m) => keep(m))
+    .replace(/\\\[([\s\S]+?)\\\]/g, (_, m) => keep(m))
+    .replace(/\\\(([\s\S]+?)\\\)/g, (_, m) => keep(m))
+    // $...$ on one line, but not prices such as "$50 and $60"
+    .replace(/(?<!\\)\$(?!\s)((?:\\.|[^$\\\n])+?)(?<!\s)\$(?!\d)/g, (_, m) => keep(m))
+    .replace(/(?<!\\)\$((?:\\.|[^$\\\n])*?\\[a-zA-Z](?:\\.|[^$\\\n])*?)\$/g, (_, m) => keep(m))
+    // an answer that was cut off in the middle of a formula
+    .replace(/\$\$([^\u0000]*?)(?=\n\n|$)/g, (_, m) => keep(m))
+    // LaTeX the model forgot to put in dollar signs
+    .replace(/^.*\\(?:[dt]?frac|sqrt|times|text|cdot|circ|boxed|[RL]?rightarrow|[,;]).*$/gm, (line) =>
+      line.split(/(\u0000\d+\u0000)/).map((p) => (p.includes("\\") ? latexToPlain(p).replace(/(\S) {2,}/g, "$1 ") : p)).join("")
+    );
+
+  t = t
+    .replace(/\[correct\][ \t]*/gi, "")
+    .replace(/^#{1,6}[ \t]+(.+?)[ \t]*#*$/gm, (_, h) => `*${h.replace(/\*+/g, "")}*`)
+    .replace(/\*{2,3}([^*\n]+)\*{2,3}/g, "*$1*")
+    .replace(/\*{2,}/g, "");
+
+  return t
+    .replace(/\u0000(\d+)\u0000/g, (_, n) => math[+n])
+    .replace(/[ \t]+$/gm, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }
 
 // ---- send a WhatsApp text message ----
