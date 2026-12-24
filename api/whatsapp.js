@@ -12,8 +12,9 @@
 
 import fs from "fs";
 import path from "path";
-import { kvConfigured, kvGet, kvSet, kvIncr } from "./_kv.js";
-import { getUser, bumpCount, FREE_QUESTIONS, setReferredBy, REF_GOAL } from "./_wauser.js";
+import { kvConfigured, kvGet, kvSet, kvDel, kvIncr } from "./_kv.js";
+import { getUser, bumpCount, savePatch, FREE_QUESTIONS, setReferredBy, REF_GOAL } from "./_wauser.js";
+import { consentGate } from "./_consent.js";
 import { askSkolo as askModel } from "./_ai.js";
 
 const SYSTEM_PROMPT = fs.readFileSync(
@@ -71,6 +72,22 @@ async function handleMessage(req) {
     // ---- gating ----
     const user = await getUser(from);
     const origin = `https://${req.headers.host}`;
+
+    // ---- age / parent consent: nothing goes further until this is settled ----
+    const gate = consentGate(user, message, origin);
+    if (gate) {
+      try {
+        if (gate.patch) await savePatch(from, user, gate.patch);
+        if (gate.forget) await kvDel(`wa:${from}`);
+      } catch (e) {
+        console.error("consent save", e);
+        await sendWhatsApp(from, "I couldn't save that just now. Please try again in a few minutes 🙏");
+        return;
+      }
+      if (gate.buttons) await sendButtons(from, gate.text, gate.buttons);
+      else await sendWhatsApp(from, gate.text);
+      return;
+    }
 
     // ---- referral: "code" command + entering a friend's code (text only) ----
     if (message.type === "text") {
@@ -406,6 +423,27 @@ export function plainForWhatsApp(text) {
     .replace(/[ \t]+$/gm, "")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
+}
+
+// ---- send a message with tap-to-answer buttons (falls back to plain text) ----
+async function sendButtons(to, text, buttons) {
+  try {
+    const r = await fetch(`https://graph.facebook.com/v21.0/${WA_PHONE_ID}/messages`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${WA_TOKEN}` },
+      body: JSON.stringify({
+        messaging_product: "whatsapp", to, type: "interactive",
+        interactive: {
+          type: "button",
+          body: { text },
+          action: { buttons: buttons.map((b) => ({ type: "reply", reply: b })) },
+        },
+      }),
+    });
+    if (r.ok) return;
+    console.error("sendButtons", r.status);
+  } catch (e) { console.error("sendButtons", e); }
+  await sendWhatsApp(to, text);
 }
 
 // ---- send a WhatsApp text message ----

@@ -62,6 +62,15 @@ export async function bumpCount(number, u) {
   try { await kvSet(`wauser:${number}`, JSON.stringify(clean), 400 * DAY); } catch {}
 }
 
+// Save changes to a user record. Unlike the helpers above this throws if it can't
+// save, because consent must never be assumed.
+export async function savePatch(number, u, patch) {
+  if (!kvConfigured() || u._ephemeral) throw new Error("storage not available");
+  Object.assign(u, patch);
+  const { state, _ephemeral, ...clean } = u;
+  await kvSet(`wauser:${number}`, JSON.stringify(clean), 400 * DAY);
+}
+
 // Mark a number as paid for 30 days (called from the PayFast notification).
 export async function markPaid(number, days = PAID_DAYS) {
   if (!kvConfigured()) return;
