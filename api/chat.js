@@ -6,10 +6,11 @@
 
 import fs from "fs";
 import path from "path";
-import { verifyCode } from "./_auth.js";
+import { verifyCode, readConsent } from "./_auth.js";
 import { askSkolo } from "./_ai.js";
 
 export const maxDuration = 60;
+const MAX_IMAGE = 3_500_000; // characters; Vercel rejects request bodies over 4.5 MB
 
 const SYSTEM_PROMPT = fs.readFileSync(
   path.join(process.cwd(), "api", "system_prompt.txt"),
@@ -32,8 +33,13 @@ export default async function handler(req, res) {
     });
   }
 
+  // --- Consent gate: 18 or older, or a parent/guardian has agreed ---
+  if (!readConsent(req.headers["x-skolo-consent"])) {
+    return res.status(403).json({ error: "consent_required" });
+  }
+
   try {
-    const { messages } = req.body || {};
+    const { messages, image } = req.body || {};
     if (!Array.isArray(messages)) {
       return res.status(400).json({ error: "messages must be an array" });
     }
@@ -42,6 +48,22 @@ export default async function handler(req, res) {
     const recent = messages
       .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
       .slice(-10);
+
+    // An optional photo belongs to the newest question. It is used once, not stored.
+    if (image !== undefined) {
+      const last = recent.at(-1);
+      if (!last || last.role !== "user" || typeof image !== "string" || image.length > MAX_IMAGE || !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(image)) {
+        return res.status(400).json({ error: "bad_image" });
+      }
+      const caption = last.content.replace(/^\[photo[^\]]*\]\s*/, "").trim();
+      recent[recent.length - 1] = {
+        role: "user",
+        content: [
+          { type: "text", text: caption || "Here's a photo of a question I'm stuck on. Please read it and help me solve it, step by step the CAPS way." },
+          { type: "image_url", image_url: { url: image } },
+        ],
+      };
+    }
 
     // Same brain and accuracy fixes as WhatsApp (calculator tool, stronger
     // model for calculations, low temperature). The calculator needs the

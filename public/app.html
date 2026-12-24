@@ -101,6 +101,34 @@
   .send:disabled { opacity: .45; cursor: default; }
   .disclaimer { max-width: 760px; margin: 8px auto 0; font-size: 13px; line-height: 1.4; color: var(--muted); text-align: center; }
 
+  .foot-link { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+  .foot-link:hover { color: var(--ink); }
+  .photo { flex-shrink: 0; width: 44px; height: 44px; border: 0; border-radius: 13px; background: transparent; color: var(--ink); cursor: pointer; display: grid; place-items: center; }
+  .photo svg { width: 24px; height: 24px; }
+  @media (hover: hover) { .photo:hover { background: #E3EDE6; } }
+  .composer { padding-left: 5px; }
+  .preview { max-width: 760px; margin: 0 auto 10px; display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 700; }
+  .preview[hidden] { display: none; }
+  .preview img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
+  .preview button { min-height: 44px; margin-left: auto; }
+  .photo-msg { max-width: 760px; margin: 0 auto 8px; font-size: 14px; font-weight: 700; color: #A3260F; }
+  .photo-msg:empty { display: none; }
+  .bubble img { display: block; max-width: 100%; max-height: 320px; border-radius: 10px; }
+  .msg .bubble img + p { margin-top: 10px; }
+
+  /* ---------- Consent ---------- */
+  .consent { display: none; position: fixed; inset: 0; z-index: 110; padding: 24px 16px; background: var(--board); overflow-y: auto; }
+  .consent-card { width: 100%; max-width: 520px; margin: auto; padding: 32px; background: var(--paper); border-radius: var(--radius-lg); animation: rise .5s var(--ease) both; }
+  .consent-card .brand { color: var(--ink); }
+  .consent-card h2 { margin-top: 24px; font-size: 34px; line-height: 38px; }
+  .consent-card h2:focus { outline: none; }
+  .consent-card p { margin-top: 14px; font-size: 16px; line-height: 25px; }
+  .consent-card .acts { display: grid; gap: 12px; margin-top: 24px; }
+  .consent-card a:not(.brand) { color: var(--tick); font-weight: 700; }
+  .plain { min-height: 52px; border: 1.5px solid #6B857A; border-radius: 14px; background: transparent; color: var(--ink); font: 700 17px var(--body); cursor: pointer; }
+  .plain:hover { background: #E3EDE6; }
+  @media (max-width: 480px) { .consent-card { padding: 24px 20px; } }
+
   /* ---------- Paywall ---------- */
   .paywall { display: none; position: fixed; inset: 0; z-index: 100; padding: 32px; background: rgba(6,28,21,.72); overflow-y: auto; }
   .paywall-card { width: 100%; max-width: 900px; margin: auto; display: grid; grid-template-columns: 1fr 1fr; background: var(--paper); border-radius: var(--radius-lg); overflow: hidden; animation: rise .5s var(--ease) both; }
@@ -158,14 +186,34 @@
   </main>
 
   <footer class="app-foot">
+    <div id="preview" class="preview" hidden>
+      <img id="previewImg" alt="The photo you're about to send"><span>Photo ready. Add a note or just send it.</span>
+      <button id="previewX" class="foot-link" type="button">Remove</button>
+    </div>
+    <div id="photoMsg" class="photo-msg" role="status"></div>
     <div class="composer">
+      <input id="file" type="file" accept="image/*" hidden>
+      <button class="photo" id="photoBtn" type="button" aria-label="Add a photo of a question">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.5"/></svg>
+      </button>
       <textarea id="input" rows="1" aria-label="Your question" placeholder="Ask Skolo anything…" autocomplete="off"></textarea>
       <button class="send" id="send" aria-label="Send">
         <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
     </div>
-    <div class="disclaimer">Skolo can make mistakes. Always check against your textbook and memo.</div>
+    <div class="disclaimer">Skolo can make mistakes. Always check against your textbook and memo.<br><a href="/privacy.html">Privacy Policy</a> · <button id="withdrawBtn" class="foot-link" type="button">Withdraw consent</button></div>
   </footer>
+
+  <!-- Age and parent/guardian consent -->
+  <div id="consent" class="consent">
+    <div class="consent-card" role="dialog" aria-modal="true" aria-labelledby="consentTitle">
+      <span class="brand"><img src="/logo.svg" alt="" width="36" height="36">Skolo</span>
+      <h2 id="consentTitle" tabindex="-1"></h2>
+      <div id="consentText"></div>
+      <div class="acts"><button id="consentYes" class="btn block" type="button"></button><button id="consentNo" class="plain" type="button"></button></div>
+      <p id="consentMsg" class="code-msg err" role="alert"></p>
+    </div>
+  </div>
 
   <!-- Paywall overlay -->
   <div id="paywall" class="paywall">
@@ -173,7 +221,7 @@
       <div class="pay-top board">
         <a class="brand" href="/"><img src="/logo.svg" alt="" width="36" height="36">Skolo</a>
         <h2 id="payTitle">Keep your tutor</h2>
-        <p>Your free week is up. Keep studying with Skolo, day or night.</p>
+        <p>Your free week is up. Subscribe to keep studying with Skolo, day or night.</p>
         <p class="chalk">R50 ÷ 30 days<br>≈ R1.67 a day</p>
       </div>
       <div class="pay-body">
@@ -232,6 +280,124 @@
     const c = readCode(code);
     return !!(c && c.exp*1000 > Date.now());
   }
+
+  // ---------- Age / parent consent ----------
+  // The server signs the consent and refuses to answer without it.
+  const CONSENT_KEY = "skolo_consent";
+  let consentWaiting = null;
+  function getConsent() { try { return localStorage.getItem(CONSENT_KEY) || ""; } catch { return consentMemory; } }
+  let consentMemory = "";
+  function setConsent(t) {
+    consentMemory = t;
+    try { t ? localStorage.setItem(CONSENT_KEY, t) : localStorage.removeItem(CONSENT_KEY); } catch {}
+  }
+  const CONSENT_STEPS = {
+    age: {
+      title: "Are you 18 or older?",
+      html: "<p>One quick thing before we start. If you're under 18, a parent or guardian needs to say yes first.</p>",
+      yes: "Yes, 18 or older", no: "No, under 18",
+    },
+    guardian: {
+      title: "Please hand this to a parent or guardian",
+      html: "<p>Skolo is an AI tutor for schoolwork. To answer questions we use the messages and photos sent here. They're processed by OpenAI and our other service providers, including outside South Africa. We never sell them.</p><p>If you are this learner's parent or guardian, do you give permission? You can take it back at any time at the bottom of the app.</p>",
+      yes: "I'm the parent or guardian and I agree", no: "I don't agree",
+    },
+    declined: {
+      title: "No problem",
+      html: "<p>Skolo can't help without a parent or guardian's permission. If that changes, you can start again here.</p>",
+      yes: "Start again", no: "",
+    },
+  };
+  function showConsentStep(step) {
+    const s = CONSENT_STEPS[step], box = document.getElementById("consent");
+    box.dataset.step = step; box.style.display = "flex";
+    document.getElementById("consentTitle").textContent = s.title;
+    document.getElementById("consentText").innerHTML = s.html + '<p>Read our <a href="/privacy.html">Privacy Policy</a>.</p>';
+    document.getElementById("consentYes").textContent = s.yes;
+    const no = document.getElementById("consentNo");
+    no.textContent = s.no; no.style.display = s.no ? "" : "none";
+    document.getElementById("consentMsg").textContent = "";
+    for (const el of document.querySelectorAll("body > header, body > main, body > footer, #paywall")) el.inert = true;
+    document.getElementById("consentTitle").focus();
+  }
+  function closeConsent() {
+    document.getElementById("consent").style.display = "none";
+    for (const el of document.querySelectorAll("[inert]")) el.inert = false;
+    if (consentWaiting) { consentWaiting.done(); consentWaiting = null; }
+  }
+  // Resolves once there is consent.
+  function ensureConsent() {
+    if (getConsent()) return Promise.resolve();
+    if (!consentWaiting) {
+      consentWaiting = {};
+      consentWaiting.promise = new Promise((r) => { consentWaiting.done = r; });
+      showConsentStep("age");
+    }
+    return consentWaiting.promise;
+  }
+  async function giveConsent(by) {
+    const yes = document.getElementById("consentYes");
+    yes.disabled = true;
+    try {
+      const r = await fetch("/api/consent", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ by }) });
+      const d = await r.json();
+      if (!r.ok || !d.token) throw new Error("not saved");
+      setConsent(d.token);
+      closeConsent();
+    } catch {
+      document.getElementById("consentMsg").textContent = "We couldn't save that. Check your connection and try again.";
+    } finally { yes.disabled = false; }
+  }
+  document.getElementById("consentYes").addEventListener("click", () => {
+    const step = document.getElementById("consent").dataset.step;
+    if (step === "declined") showConsentStep("age"); else giveConsent(step === "age" ? "adult" : "guardian");
+  });
+  document.getElementById("consentNo").addEventListener("click", () =>
+    showConsentStep(document.getElementById("consent").dataset.step === "age" ? "guardian" : "declined"));
+  document.getElementById("withdrawBtn").addEventListener("click", async () => {
+    if (!confirm("Withdraw consent? Skolo will stop answering and this chat will be cleared. Your subscription stays on this device.")) return;
+    const token = getConsent();
+    setConsent("");
+    try { await fetch("/api/consent", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ withdraw: token }) }); } catch {}
+    location.reload();
+  });
+
+  // ---------- Photo of a question ----------
+  // Shrunk on the phone first, which saves data and strips location details.
+  let photo = "";
+  const photoMsg = document.getElementById("photoMsg");
+  function setPhoto(data) {
+    photo = data;
+    document.getElementById("preview").hidden = !data;
+    if (data) document.getElementById("previewImg").src = data; else document.getElementById("previewImg").removeAttribute("src");
+  }
+  async function shrink(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+      const g = c.getContext("2d");
+      g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+      g.drawImage(img, 0, 0, c.width, c.height);
+      let q = 0.8, out = c.toDataURL("image/jpeg", q);
+      while (out.length > 3000000 && q > 0.3) out = c.toDataURL("image/jpeg", q -= 0.2);
+      return out;
+    } finally { URL.revokeObjectURL(url); }
+  }
+  document.getElementById("photoBtn").addEventListener("click", () => document.getElementById("file").click());
+  document.getElementById("previewX").addEventListener("click", () => { setPhoto(""); input.focus(); });
+  document.getElementById("file").addEventListener("change", async (e) => {
+    const f = e.target.files[0];
+    e.target.value = "";
+    if (!f) return;
+    photoMsg.textContent = "";
+    try { setPhoto(await shrink(f)); input.focus(); }
+    catch { setPhoto(""); photoMsg.textContent = "I couldn't open that photo. Try a JPG or PNG, or take a new one."; }
+  });
 
   // On first ever visit, fetch a 7-day trial code automatically.
   async function ensureAccess() {
@@ -318,16 +484,22 @@
       return "<p>" + block.replace(/\n/g,"<br>") + "</p>";
     }).join("");
     // 2) Put the math spans back (KaTeX will render them after insertion)
-    let restored = out.replace(/\u0000MATH(\d+)\u0000/g, (_, i) => math[+i]);
+    let restored = out.replace(/\u0000MATH(\d+)\u0000/g, (_, i) =>
+      math[+i].replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"));
     // lift display math ($$..$$ / \[..\]) out of <p> wrappers so KaTeX renders it as a block
     restored = restored.replace(/<p>\s*(\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\])\s*<\/p>/g, "$1");
     return restored;
   }
 
-  function addStudent(text) {
+  function addStudent(text, img) {
     const wrap = document.createElement("div");
     wrap.className = "msg student";
-    wrap.innerHTML = `<div class="bubble">${format(text)}</div>`;
+    wrap.innerHTML = `<div class="bubble">${text ? format(text) : ""}</div>`;
+    if (img) {
+      const el = document.createElement("img");
+      el.src = img; el.alt = "Your photo";
+      wrap.firstChild.prepend(el);
+    }
     thread.appendChild(wrap); scrollDown();
   }
 
@@ -380,8 +552,11 @@
   }
 
   async function send(text) {
+    if (sendBtn.disabled) return; // still answering the last one
     text = (text || input.value).trim();
-    if (!text) return;
+    const image = photo;
+    if (!text && !image) return;
+    await ensureConsent();
 
     // gate: must have a valid trial/paid code
     const code = await ensureAccess();
@@ -390,15 +565,16 @@
     if (greeting) greeting.remove();
     input.value = ""; input.style.height = "auto"; sendBtn.disabled = true;
 
-    addStudent(text);
-    history.push({ role: "user", content: text });
+    setPhoto(""); photoMsg.textContent = "";
+    addStudent(text, image);
+    history.push({ role: "user", content: image ? (text ? `[photo] ${text}` : "[photo of a question]") : text });
     showThinking();
 
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "x-sgela-access": code },
-        body: JSON.stringify({ messages: history }),
+        headers: { "Content-Type": "application/json", "x-sgela-access": code, "x-skolo-consent": getConsent() },
+        body: JSON.stringify(image ? { messages: history.slice(-10), image } : { messages: history.slice(-10) }),
       });
 
       if (res.status === 402) {
@@ -406,6 +582,14 @@
         history.pop();
         showPaywall();
         sendBtn.disabled = false;
+        return;
+      }
+      if (res.status === 403) { // the consent wording changed, or the saved one is broken
+        stopThinking();
+        history.pop();
+        thread.lastElementChild?.remove();
+        input.value = text; setPhoto(image); setConsent("");
+        ensureConsent();
         return;
       }
       if (!res.ok || !res.body) throw new Error("bad response");
@@ -431,6 +615,9 @@
       history.push({ role: "assistant", content: full });
     } catch (e) {
       stopThinking();
+      if (history.at(-1)?.role === "user") history.pop();
+      if (!input.value) input.value = text; // so they can just press send again
+      if (image && !photo) setPhoto(image);
       const b = addSkoloBubble();
       b.classList.remove("cursor");
       b.innerHTML = format("I couldn't reach the server. Check your connection and try again 🙏");
@@ -504,6 +691,7 @@
         const d = await r.json();
         if (d.status === "paid" && d.code) {
           setAccess(d.code);
+          try { localStorage.removeItem("sgela_pending_pay"); } catch {}
           msg.className = "code-msg ok";
           msg.textContent = "Payment confirmed — you're unlocked for a month! 🎉";
           updateBanner();
@@ -554,12 +742,36 @@
     if (e.key === "Enter") document.getElementById("codeBtn").click();
   });
 
+  // A subscriber's private link from WhatsApp: /app.html#code=...
+  function takeLinkCode() {
+    const code = decodeURIComponent((location.hash.match(/^#code=(.+)$/) || [])[1] || "");
+    if (!code) return;
+    window.history.replaceState({}, "", location.pathname);
+    const now = readCode(getAccess()), c = readCode(code);
+    if (accessValid(code) && !(now && now.type === "paid" && now.exp >= c.exp)) setAccess(code);
+  }
+
+  // Paid, but closed the page before it unlocked? Check once more, quietly.
+  async function checkPendingPay() {
+    let id = "";
+    try { id = localStorage.getItem("sgela_pending_pay") || ""; } catch {}
+    if (!id) return;
+    try {
+      const d = await (await fetch(`/api/pay-claim?id=${encodeURIComponent(id)}`)).json();
+      if (d.status === "paid" && d.code) setAccess(d.code);
+      if (d.status !== "pending") localStorage.removeItem("sgela_pending_pay");
+    } catch {}
+  }
+
   // On load: handle a return from PayFast, else ensure trial + banner.
   (async () => {
     if (new URLSearchParams(location.search).get("claim")) {
       await handlePayReturn();
       return;
     }
+    takeLinkCode();
+    await ensureConsent();
+    await checkPendingPay();
     await ensureAccess();
     updateBanner();
     if (!accessValid(getAccess())) showPaywall();

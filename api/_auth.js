@@ -6,6 +6,7 @@
 // ============================================================
 
 import crypto from "crypto";
+import { CONSENT_VERSION } from "./_consent.js";
 
 const SECRET = process.env.SGELA_SECRET || "dev-insecure-secret-change-me";
 
@@ -28,6 +29,30 @@ export function makeCode({ days = 30, type = "paid" } = {}) {
   const payload = { t: type, exp, id: crypto.randomBytes(5).toString("hex") };
   const p = b64url(JSON.stringify(payload));
   return `${p}.${sign(p)}`;
+}
+
+// A link that opens the web app already unlocked, for someone who subscribed on
+// WhatsApp. The code sits after the #, so it never reaches server logs.
+export function webAppLink(origin, paidUntil = 0) {
+  const left = (paidUntil - Date.now() / 1000) / 86400;
+  return `${origin}/app.html#code=${makeCode({ days: left > 0 ? Math.ceil(left) : 30 })}`;
+}
+
+// Consent tokens for the web app, signed the same way. They have no exp, so
+// verifyCode() never accepts one as an access code.
+export function makeConsent(by) {
+  const p = b64url(JSON.stringify({ c: by, v: CONSENT_VERSION, at: new Date().toISOString(), id: crypto.randomBytes(8).toString("hex") }));
+  return `${p}.${sign(p)}`;
+}
+export function readConsent(token) {
+  const [p, sig] = String(token || "").split(".");
+  if (!p || !sig) return null;
+  const a = Buffer.from(sig), b = Buffer.from(sign(p));
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  try {
+    const c = JSON.parse(b64urlDecode(p));
+    return (c.c === "adult" || c.c === "guardian") && c.v === CONSENT_VERSION ? c : null;
+  } catch { return null; }
 }
 
 // Verify a code. Returns { ok, type, exp } or { ok:false, reason }.

@@ -1,6 +1,6 @@
 // Service worker — makes Skolo installable and loads the shell fast.
 // Bump CACHE version on every UI change so clients get the new version.
-const CACHE = "skolo-v16";
+const CACHE = "skolo-v17";
 const SHELL = ["/", "/index.html", "/manifest.json", "/site.css", "/site.js", "/logo.svg"];
 
 self.addEventListener("install", (e) => {

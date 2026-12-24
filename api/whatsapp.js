@@ -15,6 +15,7 @@ import path from "path";
 import { kvConfigured, kvGet, kvSet, kvDel, kvIncr } from "./_kv.js";
 import { getUser, bumpCount, savePatch, FREE_QUESTIONS, setReferredBy, REF_GOAL } from "./_wauser.js";
 import { consentGate } from "./_consent.js";
+import { webAppLink } from "./_auth.js";
 import { askSkolo as askModel } from "./_ai.js";
 
 const SYSTEM_PROMPT = fs.readFileSync(
@@ -123,6 +124,14 @@ async function handleMessage(req) {
       const terms = `\n\n_By subscribing you agree to our Terms & Privacy Policy:_\n${origin}/terms.html`;
       await sendWhatsApp(from, msg + ref + terms);
       try { await kvIncr("stat:prompts"); } catch {} // funnel: pay prompts shown
+      return;
+    }
+
+    // ---- "WEB": a subscriber's private link to the web app ----
+    if (message.type === "text" && /^(web|web ?app|website|browser)$/i.test((message.text?.body || "").trim())) {
+      await sendWhatsApp(from, user.state === "paid"
+        ? `💻 *Skolo in your browser*\n\nThis link opens Skolo with your subscription already unlocked. It's private, so please don't share it:\n${webAppLink(origin, user.paidUntil)}\n\nSave this message in case WhatsApp is ever down.`
+        : `💻 The web app link is for subscribers. Ask me your question here, or subscribe first:\n${origin}/api/pay-wa?n=${encodeURIComponent(from)}`);
       return;
     }
 

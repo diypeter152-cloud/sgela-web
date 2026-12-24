@@ -16,7 +16,7 @@ export default async function handler(req, res) {
       const code = makeCode({ days: 30, type: "paid" });
       // mark claimed so the same payment can't mint endless codes
       await kvDel(`pay:${id}`);
-      await kvSet(`claimed:${id}`, code, 7200);
+      await kvSet(`claimed:${id}`, code, 7 * 86400);
       return res.status(200).json({ status: "paid", code });
     }
     // if already claimed, return the same code (so a refresh still works)

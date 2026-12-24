@@ -6,6 +6,7 @@
 // SANDBOX mode (no passphrase): lenient — status + amount + record match,
 //   since the shared sandbox merchant doesn't sign ITNs the same way.
 import { PF, pfVerifyItnSignature, pfValidateUrl, phpUrlEncode } from "./_payfast.js";
+import { webAppLink } from "./_auth.js";
 import { kvConfigured, kvGet, kvSet, kvIncr } from "./_kv.js";
 import { markPaid, creditReferral, REF_GOAL, refCodeFor } from "./_wauser.js";
 
@@ -92,7 +93,7 @@ export default async function handler(req, res) {
       if (!complete || !amountOk) { res.status(200).end(); return; }
     }
 
-    await kvSet(`pay:${id}`, "paid", 7200);
+    await kvSet(`pay:${id}`, "paid", 7 * 86400); // a week, in case the payer closed the page
 
     // Do the unlock + welcome + analytics only once per payment (ITN can retry).
     if (!alreadyProcessed) {
@@ -106,7 +107,7 @@ export default async function handler(req, res) {
         try {
           await sendWhatsApp(
             waNumber,
-            `🎉 You're in! Your *Skolo* subscription is active for the next 30 days.\n\nAsk me anything — type a question or snap a photo of it. Maths, Sciences, Geography, English & Afrikaans.\n\n🎁 *Your referral code: ${refCodeFor(waNumber)}* — get ${REF_GOAL} friends to subscribe with it and your next month is FREE!\n\nLet's get those marks 📚💪`
+            `🎉 You're in! Your *Skolo* subscription is active for the next 30 days.\n\nAsk me anything — type a question or snap a photo of it. Maths, Sciences, Geography, English & Afrikaans.\n\n🎁 *Your referral code: ${refCodeFor(waNumber)}* — get ${REF_GOAL} friends to subscribe with it and your next month is FREE!\n\n💻 *Skolo also works in your browser.* This is your private link, so keep it safe and don't share it:\n${webAppLink(`https://${req.headers.host}`)}\n\nLet's get those marks 📚💪`
           );
         } catch (e) { console.error("welcome send failed", e); }
 
