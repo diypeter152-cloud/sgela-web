@@ -67,6 +67,13 @@ export function pfVerifyItnSignature(data) {
   const pairs = Object.keys(data)
     .filter((k) => k !== "signature")
     .map((k) => [k, data[k]]);
-  const expected = pfSignature(pairs);
-  return received === expected;
+  if (!received) return false;
+  // PayFast signs its notifications with blank fields INCLUDED ("name_last=&"),
+  // unlike the checkout form, where blanks are left out. See isValidNotification()
+  // in PayFast's official PHP SDK. The older blank-free form is accepted too; both
+  // need the secret passphrase.
+  let str = pairs.map(([k, v]) => `${k}=${phpUrlEncode(v ?? "")}`).join("&");
+  if (PF.passphrase) str += `&passphrase=${phpUrlEncode(PF.passphrase.trim())}`;
+  const withBlanks = crypto.createHash("md5").update(str).digest("hex");
+  return received === withBlanks || received === pfSignature(pairs);
 }

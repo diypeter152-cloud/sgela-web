@@ -72,7 +72,7 @@ export default async function handler(req, res) {
 
     if (isLive) {
       // strict: signature + postback
-      if (!pfVerifyItnSignature(data)) { res.status(200).end(); return; }
+      if (!pfVerifyItnSignature(data)) { console.error("PayFast ITN: signature mismatch", id); res.status(200).end(); return; }
       if (!complete || !amountOk) { res.status(200).end(); return; }
       const body = Object.keys(data)
         .filter((k) => k !== "signature")
@@ -85,9 +85,9 @@ export default async function handler(req, res) {
           headers: { "Content-Type": "application/x-www-form-urlencoded" },
           body,
         });
-        valid = (await v.text()).includes("VALID");
+        valid = v.ok && (await v.text()).trim() === "VALID"; // "INVALID" contains "VALID"
       } catch { valid = false; }
-      if (!valid) { res.status(200).end(); return; }
+      if (!valid) { console.error("PayFast ITN: not confirmed by PayFast", id); res.status(200).end(); return; }
     } else {
       // sandbox: just confirm the payment completed for the right amount
       if (!complete || !amountOk) { res.status(200).end(); return; }
