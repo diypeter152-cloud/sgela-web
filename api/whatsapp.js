@@ -184,7 +184,9 @@ async function handleMessage(req) {
       }
     }
 
-    await sendWhatsApp(from, plainForWhatsApp(answer) + suffix);
+    if (!(await sendAsPictures(from, answer, suffix.trim()))) {
+      await sendWhatsApp(from, plainForWhatsApp(answer) + suffix);
+    }
     await bumpCount(from, user);
   }
 }
@@ -444,6 +446,46 @@ async function sendButtons(to, text, buttons) {
     console.error("sendButtons", r.status);
   } catch (e) { console.error("sendButtons", e); }
   await sendWhatsApp(to, text);
+}
+
+// ---- send worked maths as a typeset picture (real fractions, roots, powers) ----
+// Returns false if the answer doesn't need one, or if anything goes wrong, so the
+// caller sends the plain-text version instead.
+async function sendAsPictures(to, answer, caption) {
+  try {
+    const { needsPicture, answerToPngs } = await import("./_mathimage.js");
+    if (!needsPicture(answer)) return false;
+    const graph = `https://graph.facebook.com/v21.0/${WA_PHONE_ID}`;
+    const auth = { Authorization: `Bearer ${WA_TOKEN}` };
+
+    // upload every page first, so a failed upload can't leave half an answer
+    const ids = await Promise.all(answerToPngs(answer).map(async (png) => {
+      const form = new FormData();
+      form.append("messaging_product", "whatsapp");
+      form.append("type", "image/png");
+      form.append("file", new Blob([png], { type: "image/png" }), "skolo.png");
+      const r = await fetch(`${graph}/media`, { method: "POST", headers: auth, body: form, signal: AbortSignal.timeout(12000) });
+      const { id } = r.ok ? await r.json() : {};
+      if (!id) throw new Error("media upload " + r.status);
+      return id;
+    }));
+
+    for (const [i, id] of ids.entries()) {
+      const image = { id };
+      if (caption && i === ids.length - 1) image.caption = caption;
+      const r = await fetch(`${graph}/messages`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...auth },
+        body: JSON.stringify({ messaging_product: "whatsapp", to, type: "image", image }),
+        signal: AbortSignal.timeout(12000),
+      });
+      if (!r.ok) throw new Error("image send " + r.status);
+    }
+    return true;
+  } catch (e) {
+    console.error("sendAsPictures", e);
+    return false;
+  }
 }
 
 // ---- send a WhatsApp text message ----
